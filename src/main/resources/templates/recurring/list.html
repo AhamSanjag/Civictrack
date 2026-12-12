@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Recurring reports','recurring',~{::pageContent})}">
+<section th:fragment="pageContent">
+
+    <div class="workspace-hero-card workspace-hero-compact mb-4">
+        <img class="workspace-hero-bg" th:src="@{/images/cat-utility.jpg}" alt="" aria-hidden="true">
+        <div class="workspace-hero-scrim" aria-hidden="true"></div>
+        <div class="workspace-hero-content">
+            <div>
+                <span class="hero-pill-eyebrow mono"><span class="eyebrow-pulse"></span>AUTOMATED INSPECTIONS &amp; REPEAT ISSUES</span>
+                <h1>Recurring reports</h1>
+                <p>Schedule periodic infrastructure check-ins, trigger instant reports in one click, and monitor repeat-failure assets.</p>
+            </div>
+            <div class="workspace-hero-actions">
+                <a class="btn btn-teal btn-lg" href="#scheduleFormCard"><i class="bi bi-plus-lg me-2"></i>New schedule</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Repeat-Fault Hotspots (Admin Only) -->
+    <div th:if="${isAdminView and !#lists.isEmpty(hotspots)}" class="mb-4">
+        <div class="section-heading-row mt-0">
+            <div>
+                <h2>Repeat-fault asset hotspots</h2>
+                <p>Assets that have accumulated 2 or more complaints—prime candidates for preventive recurring checks.</p>
+            </div>
+        </div>
+        <div class="hotspot-grid">
+            <a class="hotspot-card" th:each="spot : ${hotspots}" th:href="@{/assets/{code}(code=${spot.asset.assetCode})}">
+                <div class="hotspot-media">
+                    <img th:src="${spot.asset.photoFileName != null ? '/asset-images/' + spot.asset.id : spot.asset.category.imagePath}" th:alt="${spot.asset.name}">
+                    <span class="hotspot-count-badge mono"><i class="bi bi-arrow-repeat me-1"></i><span th:text="${spot.totalReports}">2</span> REPORTS</span>
+                </div>
+                <div class="hotspot-body">
+                    <span class="mono text-verdigris" style="font-size:10.5px" th:text="${spot.asset.assetCode}">AST-001</span>
+                    <strong th:text="${spot.asset.name}">Asset name</strong>
+                    <small><i class="bi bi-geo-alt me-1"></i><span th:text="${spot.asset.location}">Location</span></small>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Scheduled Recurring Reports Grid + Creation Form -->
+    <div class="detail-layout">
+        <div class="stack-column">
+            <div class="d-flex justify-content-between align-items-end">
+                <div>
+                    <h2 class="h5 fw-bold mb-1" style="font-family:var(--font-display)">Active &amp; paused schedules</h2>
+                    <p class="small text-muted mb-0">Click <strong>Run now</strong> to immediately generate a live complaint and advance the next due date.</p>
+                </div>
+                <span class="result-count"><strong th:text="${#lists.size(schedules)}">0</strong> schedules</span>
+            </div>
+
+            <div class="recurring-grid" th:if="${!#lists.isEmpty(schedules)}">
+                <article class="recurring-card" th:each="item : ${schedules}" th:classappend="${!item.active ? 'is-paused' : ''}">
+                    <div class="recurring-card-cover">
+                        <img th:src="@{${item.category.imagePath}}" th:alt="${item.category.label}">
+                        <span class="recurring-freq-pill mono" th:text="${item.frequency.label}">Weekly</span>
+                        <span class="status-pill recurring-state-pill"
+                              th:classappend="${!item.active ? 'decommissioned' : (item.due ? 'reported' : 'operational')}"
+                              th:text="${!item.active ? 'Paused' : (item.due ? 'Due now' : 'Active')}">Active</span>
+                    </div>
+                    <div class="recurring-card-body">
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                            <span class="mono-chip" th:text="${item.scheduleCode}">REC-001</span>
+                            <span class="severity-pill" th:classappend="${#strings.toLowerCase(item.severity.name())}" th:text="${item.severity}">High</span>
+                        </div>
+                        <h3 th:text="${item.title}">Schedule title</h3>
+                        <p th:text="${item.description}">Schedule description</p>
+
+                        <div class="recurring-meta-strip mono">
+                            <span><i class="bi bi-geo-alt"></i> <span th:text="${item.location}">Location</span></span>
+                            <span><i class="bi bi-calendar-event"></i> Next: <strong th:text="${#temporals.format(item.nextRunDate,'d MMM yyyy')}">Date</strong></span>
+                            <span><i class="bi bi-check2-all"></i> <strong th:text="${item.generatedCount}">0</strong> generated</span>
+                        </div>
+
+                        <div class="recurring-card-actions">
+                            <form th:action="@{${basePath + '/' + item.id + '/run'}}" method="post" class="flex-grow-1">
+                                <button type="submit" class="btn btn-teal btn-sm w-100"><i class="bi bi-play-fill me-1"></i>Run report now</button>
+                            </form>
+                            <form th:action="@{${basePath + '/' + item.id + '/toggle'}}" method="post">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm" th:title="${item.active ? 'Pause schedule' : 'Resume schedule'}">
+                                    <i class="bi" th:classappend="${item.active ? 'bi-pause-fill' : 'bi-play-circle'}"></i>
+                                </button>
+                            </form>
+                            <form th:action="@{${basePath + '/' + item.id + '/delete'}}" method="post" data-confirm="Delete this recurring report schedule?">
+                                <button type="submit" class="btn btn-light btn-sm text-danger" title="Delete schedule"><i class="bi bi-trash3"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <div th:if="${#lists.isEmpty(schedules)}" class="panel-card empty-state">
+                <span class="empty-icon"><i class="bi bi-arrow-repeat"></i></span>
+                <strong>No recurring schedules yet</strong>
+                <span>Use the form on the right to schedule your first weekly or monthly infrastructure check.</span>
+            </div>
+        </div>
+
+        <aside class="stack-column" id="scheduleFormCard">
+            <article class="panel-card">
+                <div class="panel-heading">
+                    <div><h2>Schedule recurring report</h2><p>Automatically prepare repeat inspections</p></div>
+                    <span class="metric-icon teal"><i class="bi bi-arrow-repeat"></i></span>
+                </div>
+                <form th:action="@{${basePath}}" th:object="${form}" method="post" class="form-stack">
+                    <div class="form-field">
+                        <label for="recTitle">Schedule title <span class="required-mark">*</span></label>
+                        <input id="recTitle" class="form-control" th:field="*{title}" placeholder="e.g. Weekly Streetlight Check">
+                        <small class="field-error" th:errors="*{title}"></small>
+                    </div>
+                    <div class="form-field">
+                        <label for="recAsset">Linked asset <span class="optional-label mono">OPTIONAL</span></label>
+                        <select id="recAsset" class="form-select" th:field="*{assetCode}">
+                            <option value="">General area (no single asset)</option>
+                            <option th:each="asset : ${assets}" th:value="${asset.assetCode}" th:text="${asset.assetCode + ' · ' + asset.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="recCategory">Category <span class="required-mark">*</span></label>
+                            <select id="recCategory" class="form-select" th:field="*{category}">
+                                <option value="">Choose</option>
+                                <option th:each="item : ${assetCategories}" th:value="${item}" th:text="${item.label}"></option>
+                            </select>
+                            <small class="field-error" th:errors="*{category}"></small>
+                        </div>
+                        <div class="form-field">
+                            <label for="recSeverity">Severity <span class="required-mark">*</span></label>
+                            <select id="recSeverity" class="form-select" th:field="*{severity}">
+                                <option th:each="item : ${severities}" th:value="${item}" th:text="${#strings.capitalize(#strings.toLowerCase(item.name()))}"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="recFreq">Frequency <span class="required-mark">*</span></label>
+                            <select id="recFreq" class="form-select" th:field="*{frequency}">
+                                <option th:each="f : ${frequencies}" th:value="${f}" th:text="${f.label}"></option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="recNextDate">Next run date <span class="required-mark">*</span></label>
+                            <input id="recNextDate" class="form-control" type="date" th:field="*{nextRunDate}">
+                            <small class="field-error" th:errors="*{nextRunDate}"></small>
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label for="recLocation">Location / sector <span class="required-mark">*</span></label>
+                        <input id="recLocation" class="form-control" th:field="*{location}" placeholder="Street, ward, or corridor">
+                        <small class="field-error" th:errors="*{location}"></small>
+                    </div>
+                    <div class="form-field">
+                        <label for="recDesc">Inspection checklist / issue notes <span class="required-mark">*</span></label>
+                        <textarea id="recDesc" class="form-control" rows="3" th:field="*{description}" placeholder="What should be inspected or reported each cycle?"></textarea>
+                        <small class="field-error" th:errors="*{description}"></small>
+                    </div>
+                    <button type="submit" class="btn btn-teal w-100"><i class="bi bi-calendar-plus me-2"></i>Save recurring schedule</button>
+                </form>
+            </article>
+        </aside>
+    </div>
+</section>
+</html>

@@ -1,1 +1,104 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('People and access','users',~{::pageContent})}"><section th:fragment="pageContent"><div class="page-heading"><div><div class="eyebrow eyebrow-dark"><span class="eyebrow-dot"></span> ACCESS MANAGEMENT</div><h1>People & access</h1><p>Manage the community and maintenance accounts that keep the workflow moving.</p></div><div class="heading-actions"><span class="permission-chip"><i class="bi bi-shield-lock"></i> Administrator only</span></div></div><div class="dashboard-banner"><div class="banner-icon"><i class="bi bi-info-circle-fill"></i></div><div><strong>Account security</strong><p>Passwords are stored as BCrypt hashes. This page never displays password credentials.</p></div></div><div class="admin-users-grid"><article class="panel-card account-create-card"><div class="panel-heading"><div><h2>Create an account</h2><p>Add a citizen or maintenance worker.</p></div></div><form th:action="@{/admin/users}" th:object="${form}" method="post" class="form-stack"><div class="form-field"><label for="fullName">Full name <span class="required-mark">*</span></label><input class="form-control" id="fullName" th:field="*{fullName}" placeholder="Name"><small class="field-error" th:errors="*{fullName}"></small></div><div class="form-field"><label for="email">Email address <span class="required-mark">*</span></label><input class="form-control" id="email" th:field="*{email}" type="email" placeholder="name@example.org"><small class="field-error" th:errors="*{email}"></small></div><div class="form-field"><label for="phone">Phone <span class="optional-label">OPTIONAL</span></label><input class="form-control" id="phone" th:field="*{phone}" placeholder="Phone number"><small class="field-error" th:errors="*{phone}"></small></div><div class="form-field"><label for="role">Role <span class="required-mark">*</span></label><select class="form-select" id="role" th:field="*{role}"><option th:each="role : ${userRoles}" th:value="${role}" th:text="${#strings.capitalize(#strings.toLowerCase(role.name()))}"></option></select></div><div class="form-field"><label for="password">Temporary password <span class="required-mark">*</span></label><input class="form-control" id="password" th:field="*{password}" type="password" autocomplete="new-password" placeholder="At least 10 characters"><small class="field-hint">Share this securely and ask the user to change it after their first sign in.</small><small class="field-error" th:errors="*{password}"></small></div><button class="btn btn-dark-blue w-100 mt-2" type="submit"><i class="bi bi-person-plus me-2"></i>Create account</button></form></article><article class="panel-card table-panel accounts-list-card"><div class="panel-heading"><div><h2>System accounts</h2><p>Administrators are protected from being disabled here.</p></div><span class="result-count"><strong th:text="${#lists.size(accounts)}">0</strong> accounts</span></div><div class="table-responsive"><table class="table data-table"><thead><tr><th>PERSON</th><th>ROLE</th><th>STATUS</th><th>CREATED</th><th></th></tr></thead><tbody><tr th:each="account : ${accounts}"><td><div class="worker-chip"><span class="avatar avatar-small" th:text="${#strings.substring(account.fullName,0,1).toUpperCase()}">A</span><span><strong class="table-primary d-block" th:text="${account.fullName}">Name</strong><small class="table-secondary" th:text="${account.email}">email</small></span></div></td><td><span class="role-tag" th:classappend="${#strings.toLowerCase(account.role.name())}" th:text="${account.role}">CITIZEN</span></td><td><span class="account-state" th:classappend="${account.enabled ? 'enabled' : 'disabled'}"><i></i><span th:text="${account.enabled ? 'Enabled' : 'Disabled'}">Enabled</span></span></td><td class="table-secondary" th:text="${#temporals.format(account.createdAt,'d MMM yyyy')}">Date</td><td><form th:if="${account.role.name() != 'ADMIN'}" th:action="@{/admin/users/{id}/enabled(id=${account.id})}" method="post"><input type="hidden" name="enabled" th:value="${!account.enabled}"><button class="btn btn-sm" th:classappend="${account.enabled ? 'btn-outline-secondary' : 'btn-outline-success'}" type="submit" th:text="${account.enabled ? 'Disable' : 'Enable'}">Disable</button></form><span th:if="${account.role.name() == 'ADMIN'}" class="table-secondary">Protected</span></td></tr></tbody></table></div></article></div></section></html>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('People and access','users',~{::pageContent})}">
+<section th:fragment="pageContent">
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow eyebrow-dark mono"><span class="eyebrow-dot"></span> GOVERNANCE // ACCESS CONTROL (RBAC)</div>
+            <h1>People &amp; access</h1>
+            <p>Provision field maintenance crews and manage citizen workspace permissions.</p>
+        </div>
+        <div class="heading-actions">
+            <span class="permission-chip mono"><i class="bi bi-shield-lock-fill"></i> ROLE_ADMIN ONLY</span>
+        </div>
+    </div>
+
+    <div class="dashboard-banner">
+        <div class="banner-icon"><i class="bi bi-key-fill"></i></div>
+        <div>
+            <strong>Zero-plaintext credential security</strong>
+            <p>All passwords are salted and hashed via BCrypt. Active sessions for disabled accounts are immediately invalidated by the security filter.</p>
+        </div>
+    </div>
+
+    <div class="admin-users-grid">
+        <article class="panel-card account-create-card">
+            <div class="panel-heading"><div><h2>Provision account</h2><p>Add a citizen or field maintenance technician.</p></div></div>
+            <form th:action="@{/admin/users}" th:object="${form}" method="post" class="form-stack">
+                <div class="form-field">
+                    <label for="fullName">Full name <span class="required-mark">*</span></label>
+                    <input class="form-control" id="fullName" th:field="*{fullName}" placeholder="Full name">
+                    <small class="field-error" th:errors="*{fullName}"></small>
+                </div>
+                <div class="form-field">
+                    <label for="email">Email address <span class="required-mark">*</span></label>
+                    <input class="form-control" id="email" th:field="*{email}" type="email" placeholder="name@civictrack.local">
+                    <small class="field-error" th:errors="*{email}"></small>
+                </div>
+                <div class="form-field">
+                    <label for="phone">Phone <span class="optional-label mono">OPTIONAL</span></label>
+                    <input class="form-control" id="phone" th:field="*{phone}" placeholder="+91 98765 43210">
+                    <small class="field-error" th:errors="*{phone}"></small>
+                </div>
+                <div class="form-field">
+                    <label for="role">Workspace role <span class="required-mark">*</span></label>
+                    <select class="form-select" id="role" th:field="*{role}">
+                        <option th:each="role : ${userRoles}" th:value="${role}" th:text="${#strings.capitalize(#strings.toLowerCase(role.name()))}"></option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="password">Initial password <span class="required-mark">*</span></label>
+                    <div class="input-icon has-trailing-btn">
+                        <i class="bi bi-key"></i>
+                        <input class="form-control" id="password" th:field="*{password}" type="password" autocomplete="new-password" placeholder="At least 10 characters">
+                        <button type="button" class="password-toggle-btn" data-toggle-password="password" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                    </div>
+                    <small class="field-hint">Minimum 10 characters · stored as BCrypt hash.</small>
+                    <small class="field-error" th:errors="*{password}"></small>
+                </div>
+                <button class="btn btn-teal w-100 mt-1" type="submit"><i class="bi bi-person-plus-fill me-2"></i>Create account</button>
+            </form>
+        </article>
+
+        <article class="panel-card table-panel accounts-list-card">
+            <div class="panel-heading">
+                <div><h2>System accounts</h2><p>Administrator accounts are protected from deactivation.</p></div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="quick-table-search d-none d-sm-block">
+                        <i class="bi bi-filter"></i>
+                        <input type="search" placeholder="Filter accounts…" data-table-filter="#accountsTable" aria-label="Filter accounts">
+                    </div>
+                    <span class="result-count"><strong th:text="${#lists.size(accounts)}">0</strong> accounts</span>
+                </div>
+            </div>
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Registered system accounts">
+                <table class="table data-table" id="accountsTable">
+                    <thead><tr><th>PERSON</th><th>ROLE</th><th>STATUS</th><th>CREATED</th><th></th></tr></thead>
+                    <tbody>
+                        <tr th:each="account : ${accounts}">
+                            <td>
+                                <div class="worker-chip">
+                                    <span class="avatar avatar-small" th:text="${#strings.substring(account.fullName,0,1).toUpperCase()}">A</span>
+                                    <span>
+                                        <strong class="table-primary d-block" th:text="${account.fullName}">Name</strong>
+                                        <small class="table-secondary mono" th:text="${account.email}">email</small>
+                                    </span>
+                                </div>
+                            </td>
+                            <td><span class="role-tag" th:classappend="${#strings.toLowerCase(account.role.name())}" th:text="${account.role}">CITIZEN</span></td>
+                            <td><span class="account-state" th:classappend="${account.enabled ? 'enabled' : 'disabled'}"><i></i><span th:text="${account.enabled ? 'Enabled' : 'Disabled'}">Enabled</span></span></td>
+                            <td class="table-secondary mono" th:text="${#temporals.format(account.createdAt,'d MMM yyyy')}">Date</td>
+                            <td>
+                                <form th:if="${account.role.name() != 'ADMIN'}" th:action="@{/admin/users/{id}/enabled(id=${account.id})}" method="post">
+                                    <input type="hidden" name="enabled" th:value="${!account.enabled}">
+                                    <button class="btn btn-sm" th:classappend="${account.enabled ? 'btn-outline-secondary' : 'btn-teal'}" type="submit" th:text="${account.enabled ? 'Disable' : 'Enable'}">Disable</button>
+                                </form>
+                                <span th:if="${account.role.name() == 'ADMIN'}" class="table-secondary mono">PROTECTED</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </div>
+</section>
+</html>

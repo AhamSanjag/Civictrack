@@ -1,1 +1,62 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('My reports','complaints',~{::pageContent})}"><section th:fragment="pageContent"><div class="page-heading"><div><div class="eyebrow eyebrow-dark"><span class="eyebrow-dot"></span> COMMUNITY REPORTING</div><h1>Your reports</h1><p>Follow the status and history of the infrastructure issues you’ve reported.</p></div><div class="heading-actions"><a class="btn btn-dark-blue" th:href="@{/citizen/complaints/new}"><i class="bi bi-plus-lg me-2"></i>New report</a></div></div><article class="panel-card table-panel"><div class="panel-heading"><div><h2>Report history</h2><p>Each report has a unique tracking reference.</p></div><span class="result-count"><strong th:text="${complaintsPage.totalElements}">0</strong> reports</span></div><div class="table-responsive"><table class="table data-table"><thead><tr><th>REFERENCE</th><th>ISSUE</th><th>LOCATION</th><th>SEVERITY</th><th>STATUS</th><th>DATE</th></tr></thead><tbody><tr th:each="complaint : ${complaintsPage.content}"><td><a class="mono-link" th:href="@{/citizen/complaints/{code}(code=${complaint.complaintCode})}" th:text="${complaint.complaintCode}">CMP-001</a></td><td><div class="table-primary" th:text="${complaint.category.label}">Road</div><div class="table-secondary truncate" th:text="${complaint.description}">Description</div></td><td th:text="${complaint.location}">Location</td><td><span class="severity-pill" th:classappend="${#strings.toLowerCase(complaint.severity.name())}" th:text="${complaint.severity}">High</span></td><td><span class="status-pill" th:classappend="${#strings.toLowerCase(complaint.status.name())}" th:text="${#strings.replace(complaint.status.name(),'_',' ')}">Reported</span></td><td class="table-secondary" th:text="${#temporals.format(complaint.createdAt,'d MMM yyyy')}">Date</td></tr><tr th:if="${complaintsPage.empty}"><td colspan="6"><div class="empty-state"><span class="empty-icon"><i class="bi bi-chat-square-heart"></i></span><strong>No reports submitted yet</strong><span>When you submit a maintenance issue, it will appear here.</span><a class="btn btn-dark-blue mt-2" th:href="@{/citizen/complaints/new}">Report an issue</a></div></td></tr></tbody></table></div><div class="pagination-bar" th:if="${complaintsPage.totalPages > 1}"><span>Page <strong th:text="${complaintsPage.number + 1}">1</strong> of <strong th:text="${complaintsPage.totalPages}">1</strong></span><div><a class="btn btn-sm btn-outline-secondary" th:if="${complaintsPage.hasPrevious()}" th:href="@{/citizen/complaints(page=${complaintsPage.number-1})}">Previous</a><a class="btn btn-sm btn-outline-secondary" th:if="${complaintsPage.hasNext()}" th:href="@{/citizen/complaints(page=${complaintsPage.number+1})}">Next</a></div></div></article><div class="inline-note mt-3"><i class="bi bi-lock"></i> Your complaint history and uploaded photographs are only visible to you and staff assigned to the work.</div></section></html>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('My reports','complaints',~{::pageContent})}">
+<section th:fragment="pageContent" data-citizen-sync>
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow eyebrow-dark mono"><span class="eyebrow-dot"></span> PRIVATE TELEMETRY // COMMUNITY REPORTING</div>
+            <h1>Your reports</h1>
+            <p>Follow the status pipeline and timeline of every infrastructure issue you’ve submitted.</p>
+        </div>
+        <div class="heading-actions">
+            <a class="btn btn-teal" th:href="@{/citizen/complaints/new}"><i class="bi bi-plus-lg me-2"></i>New report</a>
+        </div>
+    </div>
+
+    <article class="panel-card table-panel">
+        <div class="panel-heading">
+            <div><h2>Report history</h2><p>Click any tracking reference to open its full resolution timeline.</p></div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="quick-table-search d-none d-sm-block">
+                    <i class="bi bi-filter"></i>
+                    <input type="search" placeholder="Filter your reports…" data-table-filter="#citizenReportsTable" aria-label="Filter your reports">
+                </div>
+                <span class="result-count"><strong th:text="${complaintsPage.totalElements}">0</strong> reports</span>
+            </div>
+        </div>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Your submitted complaint history">
+            <table class="table data-table" id="citizenReportsTable">
+                <thead><tr><th>REFERENCE</th><th>ISSUE</th><th>LOCATION</th><th>SEVERITY</th><th>STATUS</th><th>DATE</th><th></th></tr></thead>
+                <tbody>
+                    <tr th:each="complaint : ${complaintsPage.content}">
+                        <td><a class="mono-link" th:href="@{/citizen/complaints/{code}(code=${complaint.complaintCode})}" th:text="${complaint.complaintCode}">CMP-001</a></td>
+                        <td><div class="table-primary" th:text="${complaint.category.label}">Road</div><div class="table-secondary truncate" th:text="${complaint.description}">Description</div></td>
+                        <td th:text="${complaint.location}">Location</td>
+                        <td><span class="severity-pill" th:classappend="${#strings.toLowerCase(complaint.severity.name())}" th:text="${complaint.severity}">High</span></td>
+                        <td><span class="status-pill" th:classappend="${#strings.toLowerCase(complaint.status.name())}" th:text="${#strings.replace(complaint.status.name(),'_',' ')}">Reported</span></td>
+                        <td class="table-secondary mono" th:text="${#temporals.format(complaint.createdAt,'d MMM yyyy')}">Date</td>
+                        <td><a class="icon-button" th:href="@{/citizen/complaints/{code}(code=${complaint.complaintCode})}" aria-label="Open report"><i class="bi bi-arrow-up-right"></i></a></td>
+                    </tr>
+                    <tr th:if="${complaintsPage.empty}">
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <span class="empty-icon"><i class="bi bi-chat-square-heart"></i></span>
+                                <strong>No reports submitted yet</strong>
+                                <span>When you report an infrastructure issue, it appears right here with a unique reference ID.</span>
+                                <a class="btn btn-teal mt-3" th:href="@{/citizen/complaints/new}">Report an issue</a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-bar border-0 rounded-0 mt-0 border-top" th:if="${complaintsPage.totalPages > 1}">
+            <span>Page <strong th:text="${complaintsPage.number + 1}">1</strong> of <strong th:text="${complaintsPage.totalPages}">1</strong></span>
+            <div>
+                <a class="btn btn-sm btn-outline-secondary" th:if="${complaintsPage.hasPrevious()}" th:href="@{/citizen/complaints(page=${complaintsPage.number-1})}">Previous</a>
+                <a class="btn btn-sm btn-outline-secondary" th:if="${complaintsPage.hasNext()}" th:href="@{/citizen/complaints(page=${complaintsPage.number+1})}">Next</a>
+            </div>
+        </div>
+    </article>
+    <div class="inline-note mt-3"><i class="bi bi-shield-lock-fill"></i> Your complaint history and uploaded photographs are visible only to you and staff assigned to the work.</div>
+</section>
+</html>

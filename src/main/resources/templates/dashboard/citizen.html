@@ -1,1 +1,112 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('My community dashboard','dashboard',~{::pageContent})}"><section th:fragment="pageContent"><div class="page-heading"><div><div class="eyebrow eyebrow-dark"><span class="eyebrow-dot"></span> COMMUNITY REPORTING</div><h1>Your community dashboard</h1><p>Keep track of the issues you’ve reported and what happens next.</p></div><div class="heading-actions"><a class="btn btn-dark-blue" th:href="@{/citizen/complaints/new}"><i class="bi bi-plus-lg me-2"></i>Report an issue</a></div></div><div class="dashboard-banner"><div class="banner-icon"><i class="bi bi-info-circle-fill"></i></div><div><strong>Welcome to the CivicTrack demonstration</strong><p>This workspace uses fictional sample records and is not connected to a real municipality.</p></div></div><div class="metric-grid metric-grid-three"><article class="metric-card"><div class="metric-top"><span class="metric-label">Your reports</span><span class="metric-icon blue"><i class="bi bi-chat-square-text"></i></span></div><div class="metric-value" th:text="${totalComplaints}">0</div><div class="metric-foot"><span>Submitted from this account</span><a th:href="@{/citizen/complaints}">View history <i class="bi bi-arrow-up-right"></i></a></div></article><article class="metric-card"><div class="metric-top"><span class="metric-label">Being worked on</span><span class="metric-icon amber"><i class="bi bi-hourglass-split"></i></span></div><div class="metric-value" th:text="${openComplaints}">0</div><div class="metric-foot"><span>Reports not yet closed</span><span><i class="bi bi-eye"></i> Tracked privately</span></div></article><article class="metric-card"><div class="metric-top"><span class="metric-label">Resolved</span><span class="metric-icon teal"><i class="bi bi-check2-circle"></i></span></div><div class="metric-value" th:text="${resolvedComplaints}">0</div><div class="metric-foot"><span>Repairs completed or verified</span><a th:href="@{/assets}">Public assets <i class="bi bi-arrow-up-right"></i></a></div></article></div><article class="panel-card section-gap"><div class="panel-heading"><div><h2>Your latest reports</h2><p>Only you and authorized staff can see your report details.</p></div><a class="text-link" th:href="@{/citizen/complaints}">All reports <i class="bi bi-arrow-up-right"></i></a></div><div class="table-responsive"><table class="table data-table"><thead><tr><th>REFERENCE</th><th>ISSUE</th><th>LOCATION</th><th>STATUS</th><th>REPORTED</th></tr></thead><tbody><tr th:each="complaint : ${complaints}"><td><a class="mono-link" th:href="@{/citizen/complaints/{code}(code=${complaint.complaintCode})}" th:text="${complaint.complaintCode}">CMP</a></td><td><div class="table-primary" th:text="${complaint.category.label} + ' · ' + ${#strings.capitalize(#strings.toLowerCase(complaint.severity.name()))}">Road · High</div><div class="table-secondary truncate" th:text="${complaint.description}">Description</div></td><td th:text="${complaint.location}">Location</td><td><span class="status-pill" th:classappend="${#strings.toLowerCase(complaint.status.name())}" th:text="${#strings.replace(complaint.status.name(),'_',' ')}">Reported</span></td><td class="table-secondary" th:text="${#temporals.format(complaint.createdAt,'d MMM yyyy')}">Date</td></tr><tr th:if="${#lists.isEmpty(complaints)}"><td colspan="5"><div class="empty-state"><span class="empty-icon"><i class="bi bi-chat-square-heart"></i></span><strong>No reports yet</strong><span>If you spot a maintenance issue, you can report it here.</span><a class="btn btn-dark-blue mt-2" th:href="@{/citizen/complaints/new}">Submit your first report</a></div></td></tr></tbody></table></div></article></section></html>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('My community dashboard','dashboard',~{::pageContent})}">
+<section th:fragment="pageContent" data-citizen-sync>
+
+    <div class="workspace-hero-card mb-4">
+        <img class="workspace-hero-bg" th:src="@{/images/cat-park.jpg}" alt="" aria-hidden="true">
+        <div class="workspace-hero-scrim" aria-hidden="true"></div>
+        <div class="workspace-hero-content">
+            <div>
+                <span class="hero-pill-eyebrow mono"><span class="eyebrow-pulse"></span>COMMUNITY WORKSPACE</span>
+                <h1>Care for your neighborhood.</h1>
+                <p>Report damaged streets, lights, or parks in seconds—and follow every repair privately from your dashboard.</p>
+            </div>
+            <div class="workspace-hero-actions">
+                <a class="btn btn-teal btn-lg" th:href="@{/citizen/complaints/new}"><i class="bi bi-plus-lg me-2"></i>Report an issue</a>
+                <a class="btn btn-quiet-light btn-lg" th:href="@{/citizen/recurring-reports}"><i class="bi bi-arrow-repeat me-2"></i>Recurring reports</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="metric-grid metric-grid-three mb-4">
+        <article class="metric-card">
+            <div class="metric-top"><span class="metric-label">Your reports</span><span class="metric-icon blue"><i class="bi bi-chat-square-text-fill"></i></span></div>
+            <div class="metric-value" th:text="${totalComplaints}" th:attr="data-countup=${totalComplaints}">0</div>
+            <div class="metric-foot"><span>Submitted by you</span><a th:href="@{/citizen/complaints}">View all →</a></div>
+        </article>
+        <article class="metric-card">
+            <div class="metric-top"><span class="metric-label">In progress</span><span class="metric-icon amber"><i class="bi bi-hourglass-split"></i></span></div>
+            <div class="metric-value" th:text="${openComplaints}" th:attr="data-countup=${openComplaints}">0</div>
+            <div class="metric-foot"><span>Active cases</span><span class="mono">PRIVATE</span></div>
+        </article>
+        <article class="metric-card">
+            <div class="metric-top"><span class="metric-label">Resolved &amp; closed</span><span class="metric-icon teal"><i class="bi bi-check2-circle"></i></span></div>
+            <div class="metric-value" th:text="${resolvedComplaints}" th:attr="data-countup=${resolvedComplaints}">0</div>
+            <div class="metric-foot"><span>Completed repairs</span><a th:href="@{/assets}">Public gallery →</a></div>
+        </article>
+    </div>
+
+    <div class="visual-nav-grid mb-4">
+        <a class="visual-nav-card" th:href="@{/citizen/complaints/new}">
+            <div class="visual-nav-media">
+                <img th:src="@{/images/cat-road.jpg}" alt="Report an infrastructure issue">
+                <span class="visual-nav-badge mono">NEW REPORT</span>
+            </div>
+            <div class="visual-nav-body">
+                <strong>Report a New Issue</strong>
+                <span>Pin an asset, upload a photo &amp; get an instant tracking ID</span>
+            </div>
+        </a>
+        <a class="visual-nav-card" th:href="@{/assets}">
+            <div class="visual-nav-media">
+                <img th:src="@{/images/cat-transit.jpg}" alt="Browse public assets">
+                <span class="visual-nav-badge mono">GALLERY</span>
+            </div>
+            <div class="visual-nav-body">
+                <strong>Browse Public Assets</strong>
+                <span>Explore roads, lights, parks &amp; verified repair histories</span>
+            </div>
+        </a>
+        <a class="visual-nav-card" th:href="@{/citizen/recurring-reports}">
+            <div class="visual-nav-media">
+                <img th:src="@{/images/cat-utility.jpg}" alt="Recurring reports">
+                <span class="visual-nav-badge mono">SCHEDULED</span>
+            </div>
+            <div class="visual-nav-body">
+                <strong>Recurring Reports</strong>
+                <span>Set up weekly or monthly follow-up checks for repeat issues</span>
+            </div>
+        </a>
+    </div>
+
+    <article class="panel-card table-panel">
+        <div class="panel-heading">
+            <div><h2>Your latest reports</h2><p>Visible only to you and authorized maintenance staff.</p></div>
+            <a class="text-link" th:href="@{/citizen/complaints}">All reports →</a>
+        </div>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Your latest submitted reports">
+            <table class="table data-table">
+                <thead><tr><th>REFERENCE</th><th>ISSUE</th><th>LOCATION</th><th>STATUS</th><th>REPORTED</th><th></th></tr></thead>
+                <tbody>
+                    <tr th:each="complaint : ${complaints}">
+                        <td><a class="mono-link" th:href="@{/citizen/complaints/{code}(code=${complaint.complaintCode})}" th:text="${complaint.complaintCode}">CMP</a></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img class="table-cat-thumb" th:src="@{${complaint.category.imagePath}}" th:alt="${complaint.category.label}">
+                                <div class="min-w-0">
+                                    <div class="table-primary" th:text="${complaint.category.label} + ' · ' + ${#strings.capitalize(#strings.toLowerCase(complaint.severity.name()))}">Road · High</div>
+                                    <div class="table-secondary truncate" th:text="${complaint.description}">Description</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td th:text="${complaint.location}">Location</td>
+                        <td><span class="status-pill" th:classappend="${#strings.toLowerCase(complaint.status.name())}" th:text="${#strings.replace(complaint.status.name(),'_',' ')}">Reported</span></td>
+                        <td class="table-secondary mono" th:text="${#temporals.format(complaint.createdAt,'d MMM yyyy')}">Date</td>
+                        <td><a class="icon-button" th:href="@{/citizen/complaints/{code}(code=${complaint.complaintCode})}" aria-label="Open report timeline"><i class="bi bi-arrow-up-right"></i></a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(complaints)}">
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <span class="empty-icon"><i class="bi bi-chat-square-heart"></i></span>
+                                <strong>No reports yet</strong>
+                                <span>Spot something that needs repair? Submit your first report in under a minute.</span>
+                                <a class="btn btn-teal mt-3" th:href="@{/citizen/complaints/new}">Submit your first report</a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+</html>

@@ -127,6 +127,10 @@ public class WorkOrderService {
         WorkOrder order = requireForWorker(id, worker);
         move(order, WorkOrderStatus.ASSIGNED, WorkOrderStatus.ACCEPTED, worker, "Work accepted.");
         order.setAcceptedAt(LocalDateTime.now());
+        if (order.getComplaint() != null) {
+            ComplaintStatus current = order.getComplaint().getStatus();
+            order.getComplaint().addHistory(new ComplaintStatusHistory(current, current, worker, "Maintenance worker accepted the assignment."));
+        }
     }
 
     @Transactional
@@ -143,6 +147,10 @@ public class WorkOrderService {
         WorkOrder order = requireForWorker(id, worker);
         if (order.getStatus() != WorkOrderStatus.IN_PROGRESS) throw new InvalidWorkflowException("Start the work before adding progress.");
         order.addUpdate(new WorkOrderUpdate(WorkOrderStatus.IN_PROGRESS, WorkOrderStatus.IN_PROGRESS, worker, note.trim()));
+        if (order.getComplaint() != null) {
+            ComplaintStatus current = order.getComplaint().getStatus();
+            order.getComplaint().addHistory(new ComplaintStatusHistory(current, current, worker, "Field update: " + note.trim()));
+        }
     }
 
     @Transactional

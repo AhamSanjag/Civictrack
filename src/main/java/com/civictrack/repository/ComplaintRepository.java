@@ -52,4 +52,7 @@ public interface ComplaintRepository extends JpaRepository<Complaint, Long> {
     @Query("select function('date_format', c.createdAt, '%Y-%m'), count(c) from Complaint c " +
            "where c.createdAt >= :since group by function('date_format', c.createdAt, '%Y-%m') order by 1")
     List<Object[]> countByMonthSince(@Param("since") LocalDateTime since);
+
+    @Query("select c.asset, count(c) from Complaint c where c.asset is not null group by c.asset having count(c) >= 2 order by count(c) desc")
+    List<Object[]> findRecurringAssetHotspots();
 }

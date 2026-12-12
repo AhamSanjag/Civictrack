@@ -66,6 +66,16 @@ public class ComplaintController {
         return "complaints/citizen-detail";
     }
 
+    @GetMapping("/api/citizen/complaints/sync")
+    @ResponseBody
+    public java.util.Map<String, Object> citizenSync(Authentication authentication) {
+        var list = complaints.forCitizen(currentUser.require(authentication));
+        String fingerprint = list.stream()
+                .map(c -> c.getComplaintCode() + ":" + c.getStatus().name() + ":" + c.getHistory().size())
+                .collect(java.util.stream.Collectors.joining("|"));
+        return java.util.Map.of("fingerprint", fingerprint, "count", list.size());
+    }
+
     @GetMapping("/admin/complaints")
     public String adminList(@RequestParam(required = false) ComplaintStatus status,
                             @RequestParam(required = false) ComplaintSeverity severity,

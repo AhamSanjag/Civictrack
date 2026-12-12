@@ -1,1 +1,116 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page(${editing ? 'Edit asset' : 'Register an asset'},'assets',~{::pageContent})}"><section th:fragment="pageContent"><div class="page-heading"><div><div class="eyebrow eyebrow-dark"><span class="eyebrow-dot"></span> ASSET REGISTER</div><h1 th:text="${editing ? 'Update asset details' : 'Register infrastructure'}">Register infrastructure</h1><p>Keep the record useful, accurate, and easy to maintain.</p></div><div class="heading-actions"><a class="btn btn-outline-secondary" th:href="${editing ? '/assets/' + asset.assetCode : '/admin/assets'}"><i class="bi bi-arrow-left me-2"></i>Cancel</a></div></div><form class="panel-card form-card" th:object="${form}" th:action="${editing ? '/admin/assets/' + asset.id : '/admin/assets'}" method="post" enctype="multipart/form-data"><div class="form-section-heading"><span class="section-number">01</span><div><h2>Asset information</h2><p>Basic identification and condition details.</p></div></div><div class="form-grid"><div class="form-field"><label for="name">Asset name <span class="required-mark">*</span></label><input class="form-control" id="name" th:field="*{name}" placeholder="e.g. Oak Avenue Streetlight"><small class="field-error" th:errors="*{name}"></small></div><div class="form-field"><label for="category">Infrastructure category <span class="required-mark">*</span></label><select class="form-select" id="category" th:field="*{category}"><option value="">Choose a category</option><option th:each="item : ${assetCategories}" th:value="${item}" th:text="${item.label}"></option></select><small class="field-error" th:errors="*{category}"></small></div><div class="form-field form-span-two"><label for="description">Description <span class="optional-label">OPTIONAL</span></label><textarea class="form-control" id="description" th:field="*{description}" rows="3" placeholder="A short description to help identify and care for this asset"></textarea><small class="field-error" th:errors="*{description}"></small></div><div class="form-field"><label for="location">Location or address <span class="required-mark">*</span></label><input class="form-control" id="location" th:field="*{location}" placeholder="Street, ward, or nearby landmark"><small class="field-error" th:errors="*{location}"></small></div><div class="form-field"><label for="condition">Current condition <span class="required-mark">*</span></label><select class="form-select" id="condition" th:field="*{condition}"><option th:each="item : ${assetConditions}" th:value="${item}" th:text="${#strings.replace(item.name(),'_',' ')}"></option></select><small class="field-error" th:errors="*{condition}"></small></div><div class="form-field"><label for="installationDate">Installation date <span class="optional-label">OPTIONAL</span></label><input class="form-control" id="installationDate" th:field="*{installationDate}" type="date"><small class="field-error" th:errors="*{installationDate}"></small></div></div><div class="form-section-heading form-section-space"><span class="section-number">02</span><div><h2>Map location</h2><p>Coordinates are optional but required for a map marker.</p></div></div><div class="form-grid"><div class="form-field"><label for="latitude">Latitude</label><input class="form-control" id="latitude" th:field="*{latitude}" type="number" min="-90" max="90" step="any" placeholder="e.g. 12.9400"><small class="field-error" th:errors="*{latitude}"></small></div><div class="form-field"><label for="longitude">Longitude</label><input class="form-control" id="longitude" th:field="*{longitude}" type="number" min="-180" max="180" step="any" placeholder="e.g. 77.5800"><small class="field-error" th:errors="*{longitude}"></small></div><div class="inline-note form-span-two"><i class="bi bi-info-circle"></i> Only enter coordinates you have verified. Seeded map points are explicitly marked as fictional demonstration locations.</div></div><div class="form-section-heading form-section-space"><span class="section-number">03</span><div><h2>Asset photograph</h2><p>Upload an optional PNG or JPEG image, up to 5 MB.</p></div></div><div class="upload-zone"><i class="bi bi-image"></i><div><label for="photo">Choose an image</label><small>PNG or JPEG · Maximum 5 MB</small></div><input class="form-control" id="photo" name="photo" type="file" accept="image/png,image/jpeg"></div><div class="form-actions"><a class="btn btn-light" th:href="${editing ? '/assets/' + asset.assetCode : '/admin/assets'}">Cancel</a><button class="btn btn-dark-blue" type="submit"><i class="bi bi-check2 me-2"></i><span th:text="${editing ? 'Save changes' : 'Create asset'}">Create asset</span></button></div></form></section></html>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page(${editing ? 'Edit asset' : 'Register an asset'},'assets',~{::pageContent})}">
+<section th:fragment="pageContent">
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow eyebrow-dark mono"><span class="eyebrow-dot"></span> ASSET REGISTRY STUDIO</div>
+            <h1 th:text="${editing ? 'Update asset specification' : 'Register infrastructure asset'}">Register infrastructure asset</h1>
+            <p>Maintain accurate spatial, categorical, and service condition metadata for community hardware.</p>
+        </div>
+        <div class="heading-actions">
+            <a class="btn btn-outline-secondary" th:href="${editing ? '/assets/' + asset.assetCode : '/admin/assets'}"><i class="bi bi-arrow-left me-2"></i>Cancel</a>
+        </div>
+    </div>
+
+    <div class="detail-layout">
+        <form class="panel-card form-card" th:object="${form}" th:action="${editing ? '/admin/assets/' + asset.id : '/admin/assets'}" method="post" enctype="multipart/form-data">
+            <div class="form-section-heading">
+                <span class="section-number">01</span>
+                <div><h2>Asset identification &amp; state</h2><p>Core classification, ward location, and operational condition.</p></div>
+            </div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="name">Asset name <span class="required-mark">*</span></label>
+                    <input class="form-control" id="name" th:field="*{name}" placeholder="e.g. Oak Avenue LED Streetlight">
+                    <small class="field-error" th:errors="*{name}"></small>
+                </div>
+                <div class="form-field">
+                    <label for="category">Infrastructure category <span class="required-mark">*</span></label>
+                    <select class="form-select" id="category" th:field="*{category}">
+                        <option value="">Choose a category</option>
+                        <option th:each="item : ${assetCategories}" th:value="${item}" th:text="${item.label}"></option>
+                    </select>
+                    <small class="field-error" th:errors="*{category}"></small>
+                </div>
+                <div class="form-field form-span-two">
+                    <label for="description">Engineering description <span class="optional-label mono">OPTIONAL</span></label>
+                    <textarea class="form-control" id="description" th:field="*{description}" rows="3" placeholder="Hardware model, access notes, or maintenance considerations"></textarea>
+                    <small class="field-error" th:errors="*{description}"></small>
+                </div>
+                <div class="form-field">
+                    <label for="location">Location or ward <span class="required-mark">*</span></label>
+                    <input class="form-control" id="location" th:field="*{location}" placeholder="Street, sector, ward, or landmark">
+                    <small class="field-error" th:errors="*{location}"></small>
+                </div>
+                <div class="form-field">
+                    <label for="condition">Current service condition <span class="required-mark">*</span></label>
+                    <select class="form-select" id="condition" th:field="*{condition}">
+                        <option th:each="item : ${assetConditions}" th:value="${item}" th:text="${#strings.replace(item.name(),'_',' ')}"></option>
+                    </select>
+                    <small class="field-error" th:errors="*{condition}"></small>
+                </div>
+                <div class="form-field">
+                    <label for="installationDate">Installation date <span class="optional-label mono">OPTIONAL</span></label>
+                    <input class="form-control" id="installationDate" th:field="*{installationDate}" type="date">
+                    <small class="field-error" th:errors="*{installationDate}"></small>
+                </div>
+            </div>
+
+            <div class="form-section-heading form-section-space">
+                <span class="section-number">02</span>
+                <div><h2>GIS coordinates</h2><p>Optional WGS84 coordinates required to plot this asset on the Infrastructure GIS Map.</p></div>
+            </div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="latitude">Latitude <span class="optional-label mono">WGS84</span></label>
+                    <input class="form-control mono" id="latitude" th:field="*{latitude}" type="number" min="-90" max="90" step="any" placeholder="e.g. 12.9460">
+                    <small class="field-error" th:errors="*{latitude}"></small>
+                </div>
+                <div class="form-field">
+                    <label for="longitude">Longitude <span class="optional-label mono">WGS84</span></label>
+                    <input class="form-control mono" id="longitude" th:field="*{longitude}" type="number" min="-180" max="180" step="any" placeholder="e.g. 77.5880">
+                    <small class="field-error" th:errors="*{longitude}"></small>
+                </div>
+            </div>
+
+            <div class="form-section-heading form-section-space">
+                <span class="section-number">03</span>
+                <div><h2>Reference photograph</h2><p>Upload an optional PNG or JPEG image (up to 5 MB).</p></div>
+            </div>
+            <div class="dropzone-box" data-file-dropzone>
+                <input class="dropzone-input" id="photo" name="photo" type="file" accept="image/png,image/jpeg">
+                <div class="dropzone-prompt">
+                    <span class="dropzone-icon"><i class="bi bi-image"></i></span>
+                    <strong>Drop asset photograph here or click to browse</strong>
+                    <small class="mono">PNG or JPEG · Maximum 5 MB · Verified image dimensions</small>
+                </div>
+                <div class="dropzone-preview d-none" data-dropzone-preview>
+                    <img src="" alt="Selected asset preview" data-dropzone-img>
+                    <div class="dropzone-file-meta">
+                        <strong data-dropzone-name>asset.jpg</strong>
+                        <small class="mono" data-dropzone-size>0 KB</small>
+                    </div>
+                    <button type="button" class="btn btn-light btn-sm" data-dropzone-clear>Remove</button>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a class="btn btn-light" th:href="${editing ? '/assets/' + asset.assetCode : '/admin/assets'}">Cancel</a>
+                <button class="btn btn-teal btn-lg" type="submit"><i class="bi bi-check2-circle me-2"></i><span th:text="${editing ? 'Save specification' : 'Register asset'}">Register asset</span></button>
+            </div>
+        </form>
+
+        <aside class="stack-column">
+            <article class="panel-card specimen-dark-card topo-contours">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="mono text-verdigris-glow" style="font-size:10px">AUTO-PROVISIONED</span>
+                    <i class="bi bi-qr-code text-verdigris-glow"></i>
+                </div>
+                <strong class="text-white d-block mb-1">Unique Asset Code &amp; QR</strong>
+                <p class="small mb-0" style="color:rgba(242,241,236,.75)">Upon registration, CivicTrack automatically generates a unique asset reference code and a print-ready ZXing QR plate.</p>
+            </article>
+            <div class="inline-note"><i class="bi bi-compass"></i> Enter latitude and longitude together so the asset appears on the GIS map and detail mini-map.</div>
+        </aside>
+    </div>
+</section>
+</html>

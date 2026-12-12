@@ -1,1 +1,86 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Track complaint','complaints',~{::pageContent})}"><section th:fragment="pageContent"><div class="page-heading"><div><div class="eyebrow eyebrow-dark"><span class="eyebrow-dot"></span> COMPLAINT TRACKING</div><h1>Report <span class="mono" th:text="${complaint.complaintCode}">CMP-001</span></h1><p>Submitted <span th:text="${#temporals.format(complaint.createdAt,'d MMMM yyyy · HH:mm')}">date</span></p></div><div class="heading-actions"><a class="btn btn-outline-secondary" th:href="@{/citizen/complaints}"><i class="bi bi-arrow-left me-2"></i>All reports</a><span class="status-pill status-large" th:classappend="${#strings.toLowerCase(complaint.status.name())}" th:text="${#strings.replace(complaint.status.name(),'_',' ')}">Reported</span></div></div><div class="detail-layout"><div class="stack-column"><article class="panel-card"><div class="panel-heading"><div><h2>Issue details</h2><p>Your report and the information provided</p></div><span class="severity-pill" th:classappend="${#strings.toLowerCase(complaint.severity.name())}" th:text="${complaint.severity}">High</span></div><div class="complaint-info-grid"><div><span class="detail-label">Category</span><strong th:text="${complaint.category.label}">Road</strong></div><div><span class="detail-label">Location</span><strong th:text="${complaint.location}">Location</strong></div><div><span class="detail-label">Related asset</span><a th:if="${complaint.asset != null}" th:href="@{/assets/{code}(code=${complaint.asset.assetCode})}" th:text="${complaint.asset.assetCode + ' · ' + complaint.asset.name}">Asset</a><span th:unless="${complaint.asset != null}">Not selected</span></div><div class="form-span-two"><span class="detail-label">Description</span><p class="detail-description" th:text="${complaint.description}">Description</p></div></div><img th:if="${complaint.photoFileName != null}" class="complaint-photo" th:src="@{/files/complaints/{name}(name=${complaint.photoFileName})}" alt="Photo attached to the complaint"></article><article class="panel-card"><div class="panel-heading"><div><h2>Status timeline</h2><p>Updates recorded for this report</p></div></div><div class="history-list status-history"><div class="history-entry" th:each="entry : ${complaint.history}"><span class="history-marker"><i class="bi bi-check2"></i></span><div class="history-copy"><div class="history-title-row"><strong th:text="${#strings.replace(entry.newStatus.name(),'_',' ')}">Reported</strong><span class="history-time" th:text="${#temporals.format(entry.changedAt,'d MMM yyyy · HH:mm')}">Time</span></div><p th:if="${entry.note != null}" th:text="${entry.note}">Note</p><div class="history-meta"><span><i class="bi bi-person-check"></i><span th:text="${entry.changedBy.role == T(com.civictrack.domain.UserRole).CITIZEN ? 'You' : 'CivicTrack staff'}">Staff</span></span></div></div></div></div></article></div><aside class="stack-column"><article class="panel-card next-step-card"><span class="feature-icon icon-teal"><i class="bi bi-signpost-split"></i></span><h2>What happens next?</h2><p>Staff review your report, verify the issue, and assign maintenance work when needed. You’ll see each status change here.</p><div class="next-step-row"><span>Current status</span><strong th:text="${#strings.replace(complaint.status.name(),'_',' ')}">Reported</strong></div><div class="next-step-row"><span>Reference</span><strong class="mono" th:text="${complaint.complaintCode}">CMP</strong></div></article><div class="inline-note"><i class="bi bi-lock"></i> Only you and staff responsible for this request can view the report and attached photo.</div></aside></div></section></html>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Track complaint','complaints',~{::pageContent})}">
+<section th:fragment="pageContent" data-citizen-sync th:with="st=${complaint.status.name()},
+    rank=${st == 'REPORTED' ? 1 : (st == 'UNDER_VERIFICATION' ? 2 : (st == 'VERIFIED' ? 3 : (st == 'ASSIGNED' ? 4 : (st == 'IN_PROGRESS' ? 5 : (st == 'RESOLVED' ? 5 : (st == 'CLOSED' ? 6 : 0))))))}">
+
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow eyebrow-dark mono"><span class="eyebrow-dot"></span> PRIVATE TELEMETRY // COMPLAINT TRACKING</div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h1 class="mb-0">Report <span class="mono" th:text="${complaint.complaintCode}">CMP-001</span></h1>
+                <button type="button" class="copy-chip mono" th:attr="data-copy-text=${complaint.complaintCode}" title="Copy reference code"><i class="bi bi-copy"></i> Copy ID</button>
+            </div>
+            <p class="mt-1">Submitted <span class="mono" th:text="${#temporals.format(complaint.createdAt,'d MMMM yyyy · HH:mm')}">date</span></p>
+        </div>
+        <div class="heading-actions">
+            <a class="btn btn-outline-secondary" th:href="@{/citizen/complaints}"><i class="bi bi-arrow-left me-2"></i>All reports</a>
+            <span class="status-pill status-large" th:classappend="${#strings.toLowerCase(complaint.status.name())}" th:text="${#strings.replace(complaint.status.name(),'_',' ')}">Reported</span>
+        </div>
+    </div>
+
+    <article class="panel-card lifecycle-card mb-3" th:if="${st != 'REJECTED'}">
+        <div class="lifecycle-head">
+            <span class="mono"><i class="bi bi-bezier2 text-verdigris me-2"></i>REPAIR RESOLUTION PROGRESS</span>
+            <span class="mono text-muted" th:text="${st == 'CLOSED' ? 'Verified & Closed' : 'Step ' + rank + ' of 6'}">Step 1 of 6</span>
+        </div>
+        <div class="lifecycle-track">
+            <div class="lifecycle-node" th:classappend="${rank > 1 ? 'is-done' : (rank == 1 ? 'is-active' : '')}"><span class="node-circle"><i th:if="${rank > 1}" class="bi bi-check-lg"></i><span th:unless="${rank > 1}">1</span></span><strong>1. Submitted</strong><small>Received</small></div>
+            <div class="lifecycle-node" th:classappend="${rank > 2 ? 'is-done' : (rank == 2 ? 'is-active' : '')}"><span class="node-circle"><i th:if="${rank > 2}" class="bi bi-check-lg"></i><span th:unless="${rank > 2}">2</span></span><strong>2. In Review</strong><small>Staff check</small></div>
+            <div class="lifecycle-node" th:classappend="${rank > 3 ? 'is-done' : (rank == 3 ? 'is-active' : '')}"><span class="node-circle"><i th:if="${rank > 3}" class="bi bi-check-lg"></i><span th:unless="${rank > 3}">3</span></span><strong>3. Verified</strong><small>Confirmed</small></div>
+            <div class="lifecycle-node" th:classappend="${rank > 4 ? 'is-done' : (rank == 4 ? 'is-active' : '')}"><span class="node-circle"><i th:if="${rank > 4}" class="bi bi-check-lg"></i><span th:unless="${rank > 4}">4</span></span><strong>4. Assigned</strong><small>Crew routed</small></div>
+            <div class="lifecycle-node" th:classappend="${rank > 5 ? 'is-done' : (rank == 5 ? 'is-active' : '')}"><span class="node-circle"><i th:if="${rank > 5}" class="bi bi-check-lg"></i><span th:unless="${rank > 5}">5</span></span><strong th:text="${st == 'RESOLVED' ? '5. Repaired' : '5. In Progress'}">5. In Progress</strong><small>Field repair</small></div>
+            <div class="lifecycle-node" th:classappend="${rank == 6 ? 'is-done' : ''}"><span class="node-circle"><i th:if="${rank == 6}" class="bi bi-check-lg"></i><span th:unless="${rank == 6}">6</span></span><strong>6. Closed</strong><small>QA verified</small></div>
+        </div>
+    </article>
+
+    <div class="detail-layout">
+        <div class="stack-column">
+            <article class="panel-card">
+                <div class="panel-heading">
+                    <div><h2>Issue details</h2><p>Your submitted field observation and metadata</p></div>
+                    <span class="severity-pill" th:classappend="${#strings.toLowerCase(complaint.severity.name())}" th:text="${complaint.severity}">High</span>
+                </div>
+                <div class="complaint-info-grid recessed-tiles">
+                    <div class="meta-tile"><span class="detail-label">Category</span><strong th:text="${complaint.category.label}">Road</strong></div>
+                    <div class="meta-tile"><span class="detail-label">Location</span><strong th:text="${complaint.location}">Location</strong></div>
+                    <div class="meta-tile form-span-two">
+                        <span class="detail-label">Related Asset</span>
+                        <a class="asset-pill-link mono" th:if="${complaint.asset != null}" th:href="@{/assets/{code}(code=${complaint.asset.assetCode})}"><i class="bi bi-cpu me-1"></i><span th:text="${complaint.asset.assetCode + ' · ' + complaint.asset.name}">Asset</span></a>
+                        <span class="text-muted small" th:unless="${complaint.asset != null}">Not linked to a specific asset tag</span>
+                    </div>
+                    <div class="form-span-two meta-tile"><span class="detail-label">Description</span><p class="detail-description" th:text="${complaint.description}">Description</p></div>
+                </div>
+                <div class="evidence-frame mt-3" th:if="${complaint.photoFileName != null}">
+                    <div class="evidence-frame-bar mono"><span><i class="bi bi-camera me-1"></i>ATTACHED EVIDENCE PHOTO</span><span>PRIVATE ACCESS</span></div>
+                    <img class="complaint-photo mt-0" th:src="@{/files/complaints/{name}(name=${complaint.photoFileName})}" alt="Photo attached to the complaint">
+                </div>
+            </article>
+
+            <article class="panel-card">
+                <div class="panel-heading"><div><h2>Status timeline</h2><p>Chronological updates recorded for your report</p></div></div>
+                <div class="history-list status-history">
+                    <div class="history-entry" th:each="entry : ${complaint.history}">
+                        <span class="history-marker"><i class="bi bi-check2"></i></span>
+                        <div class="history-copy">
+                            <div class="history-title-row"><strong th:text="${#strings.replace(entry.newStatus.name(),'_',' ')}">Reported</strong><span class="history-time" th:text="${#temporals.format(entry.changedAt,'d MMM yyyy · HH:mm')}">Time</span></div>
+                            <p th:if="${entry.note != null}" th:text="${entry.note}">Note</p>
+                            <div class="history-meta"><span><i class="bi bi-person-check"></i><span th:text="${entry.changedBy.role == T(com.civictrack.domain.UserRole).CITIZEN ? 'You' : 'CivicTrack staff'}">Staff</span></span></div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <aside class="stack-column">
+            <article class="panel-card next-step-card">
+                <span class="feature-icon icon-teal"><i class="bi bi-signpost-split-fill"></i></span>
+                <h2>What happens next?</h2>
+                <p>Staff review your report, verify the issue, and dispatch maintenance crews when needed. Every milestone appears automatically on your timeline.</p>
+                <div class="next-step-row"><span>Current status</span><strong th:text="${#strings.replace(complaint.status.name(),'_',' ')}">Reported</strong></div>
+                <div class="next-step-row"><span>Tracking ID</span><strong class="mono" th:text="${complaint.complaintCode}">CMP</strong></div>
+            </article>
+            <div class="inline-note"><i class="bi bi-shield-lock-fill"></i> Only you and authorized maintenance staff assigned to this case can view this report and photo.</div>
+        </aside>
+    </div>
+</section>
+</html>

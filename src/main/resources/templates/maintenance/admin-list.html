@@ -4,7 +4,7 @@
 <section th:fragment="pageContent">
     <div class="page-heading">
         <div>
-            <div class="eyebrow eyebrow-dark"><span class="eyebrow-dot"></span> MAINTENANCE COORDINATION</div>
+            <div class="eyebrow eyebrow-dark mono"><span class="eyebrow-dot"></span> MAINTENANCE COORDINATION // DISPATCH</div>
             <h1 th:text="${pendingVerification ? 'Awaiting verification' : 'Work orders'}">Work orders</h1>
             <p th:text="${pendingVerification ? 'Review completed repairs and verify the submitted work before closing each complaint.' : 'Review assignments, worker progress, and completed repair submissions.'}">Review maintenance work orders.</p>
         </div>
@@ -12,11 +12,11 @@
             <a class="btn btn-outline-secondary" th:href="@{/admin/reports/maintenance.csv}"><i class="bi bi-download me-2"></i>Export history</a>
             <a class="btn btn-outline-secondary" th:if="${pendingVerification}" th:href="@{/admin/work-orders}"><i class="bi bi-list-ul me-2"></i>All work orders</a>
             <a class="btn btn-outline-secondary" th:unless="${pendingVerification}" th:href="@{/admin/work-orders(pendingVerification=true)}"><i class="bi bi-clipboard2-check me-2"></i>Awaiting verification</a>
-            <a class="btn btn-dark-blue" th:href="@{/admin/complaints(status='VERIFIED')}"><i class="bi bi-plus-lg me-2"></i>Assign verified report</a>
+            <a class="btn btn-teal" th:href="@{/admin/complaints(status='VERIFIED')}"><i class="bi bi-plus-lg me-2"></i>Assign verified report</a>
         </div>
     </div>
     <div class="dashboard-banner" th:if="${pendingVerification}">
-        <div class="banner-icon"><i class="bi bi-info-circle-fill"></i></div>
+        <div class="banner-icon"><i class="bi bi-clipboard2-check-fill"></i></div>
         <div><strong>Administrator review required</strong><p>Worker submissions remain open until you review the repair report and close the linked complaint.</p></div>
     </div>
     <article class="panel-card table-panel">
@@ -25,22 +25,28 @@
                 <h2 th:text="${pendingVerification ? 'Repairs awaiting verification' : 'All work orders'}">All work orders</h2>
                 <p th:text="${pendingVerification ? 'Newest completed submissions first · repair details are available from the linked complaint.' : 'Latest assignments first · all state changes are retained.'}">Latest assignments first.</p>
             </div>
-            <span class="result-count"><strong th:text="${#lists.size(orders)}">0</strong> <span th:text="${pendingVerification ? 'pending review' : 'orders'}">orders</span></span>
+            <div class="d-flex align-items-center gap-3">
+                <div class="quick-table-search d-none d-sm-block">
+                    <i class="bi bi-filter"></i>
+                    <input type="search" placeholder="Filter work orders…" data-table-filter="#adminWorkOrdersTable" aria-label="Filter work orders">
+                </div>
+                <span class="result-count"><strong th:text="${#lists.size(orders)}">0</strong> <span th:text="${pendingVerification ? 'pending review' : 'orders'}">orders</span></span>
+            </div>
         </div>
-        <div class="table-responsive">
-            <table class="table data-table">
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Maintenance work orders">
+            <table class="table data-table" id="adminWorkOrdersTable">
                 <thead><tr><th>WORK ORDER</th><th>ASSET / ISSUE</th><th>WORKER</th><th>PRIORITY</th><th>STATUS</th><th th:text="${pendingVerification ? 'COMPLETED' : 'DUE DATE'}">DUE DATE</th><th></th></tr></thead>
                 <tbody>
                     <tr th:each="order : ${orders}">
-                        <td><a class="mono-link" th:href="@{/admin/complaints/{id}(id=${order.complaint.id})}" th:text="${order.workOrderCode}">WO-001</a><small class="table-secondary d-block" th:text="${order.complaint.complaintCode}">CMP</small></td>
+                        <td><a class="mono-link" th:href="@{/admin/complaints/{id}(id=${order.complaint.id})}" th:text="${order.workOrderCode}">WO-001</a><small class="table-secondary mono d-block mt-1" th:text="${order.complaint.complaintCode}">CMP</small></td>
                         <td><div class="table-primary" th:text="${order.asset.name}">Asset</div><div class="table-secondary truncate" th:text="${order.complaint.description}">Issue</div></td>
                         <td><span class="worker-chip"><span class="avatar avatar-small" th:text="${#strings.substring(order.worker.fullName,0,1)}">W</span><span th:text="${order.worker.fullName}">Worker</span></span></td>
                         <td><span class="severity-pill" th:classappend="${#strings.toLowerCase(order.priority.name())}" th:text="${order.priority}">High</span></td>
                         <td><span class="status-pill" th:classappend="${order.awaitingVerification ? 'under_verification' : #strings.toLowerCase(order.status.name())}" th:text="${order.displayStatus}">Assigned</span></td>
-                        <td class="table-secondary" th:text="${pendingVerification ? #temporals.format(order.completedAt,'d MMM yyyy') : (order.dueDate == null ? 'Not set' : #temporals.format(order.dueDate,'d MMM yyyy'))}">Date</td>
+                        <td class="table-secondary mono" th:text="${pendingVerification ? #temporals.format(order.completedAt,'d MMM yyyy') : (order.dueDate == null ? 'Not set' : #temporals.format(order.dueDate,'d MMM yyyy'))}">Date</td>
                         <td><a class="icon-button" th:href="@{/admin/complaints/{id}(id=${order.complaint.id})}" aria-label="Review linked complaint and repair"><i class="bi bi-arrow-up-right"></i></a></td>
                     </tr>
-                    <tr th:if="${#lists.isEmpty(orders)}"><td colspan="7"><div class="empty-state"><span class="empty-icon"><i class="bi bi-wrench-adjustable"></i></span><strong th:text="${pendingVerification ? 'No repairs awaiting verification' : 'No work orders yet'}">No work orders yet</strong><span th:text="${pendingVerification ? 'Worker submissions will appear here after they complete assigned work.' : 'Verify a report to create a maintenance assignment.'}">Verify a report to create a maintenance assignment.</span><a class="btn btn-dark-blue mt-2" th:href="@{/admin/complaints}">Review complaints</a></div></td></tr>
+                    <tr th:if="${#lists.isEmpty(orders)}"><td colspan="7"><div class="empty-state"><span class="empty-icon"><i class="bi bi-wrench-adjustable"></i></span><strong th:text="${pendingVerification ? 'No repairs awaiting verification' : 'No work orders yet'}">No work orders yet</strong><span th:text="${pendingVerification ? 'Worker submissions will appear here after they complete assigned work.' : 'Verify a report to create a maintenance assignment.'}">Verify a report to create a maintenance assignment.</span><a class="btn btn-teal mt-3" th:href="@{/admin/complaints}">Review complaints</a></div></td></tr>
                 </tbody>
             </table>
         </div>

@@ -2,13 +2,501 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/head :: head('Infrastructure that works for everyone')}"></head>
 <body class="landing-page">
-<nav class="landing-nav"><a class="brand" th:href="@{/}"><span class="brand-mark"><i class="bi bi-buildings-fill"></i></span><span>Civic<span class="brand-light">Track</span><small>PUBLIC ASSET CARE</small></span></a><div><a class="nav-text-link" th:href="@{/assets}">Explore assets</a><a class="btn btn-outline-light btn-sm px-3" th:href="@{/login}">Sign in</a><a class="btn btn-teal btn-sm px-3 ms-2" th:href="@{/register}">Join your community</a></div></nav>
+
+<div class="hero-stage topo-contours coord-grid" data-walkthrough-stage-root>
+    <!-- Dynamic Background Layers that crossfade as complaint work progresses -->
+    <div class="hero-dynamic-bg" aria-hidden="true">
+        <div class="hero-bg-layer is-active" data-bg-layer="0" style="background-image: url('/images/cat-road.jpg');"></div>
+        <div class="hero-bg-layer" data-bg-layer="1" style="background-image: url('/images/hero-civic-urban.jpg');"></div>
+        <div class="hero-bg-layer" data-bg-layer="2" style="background-image: url('/images/cat-streetlight.jpg');"></div>
+        <div class="hero-bg-layer" data-bg-layer="3" style="background-image: url('/images/cat-utility.jpg');"></div>
+        <div class="hero-bg-layer" data-bg-layer="4" style="background-image: url('/images/cat-park.jpg');"></div>
+        <div class="hero-bg-scrim"></div>
+    </div>
+
+    <div class="hero-glow hero-glow-top" aria-hidden="true"></div>
+    <div class="hero-glow hero-glow-bottom" aria-hidden="true"></div>
+    <div class="hero-coord hero-coord-tl mono" aria-hidden="true"><i class="bi bi-crosshair"></i> 12.9460° N · 77.5880° E // WGS84</div>
+    <div class="hero-coord hero-coord-br mono" aria-hidden="true">SECTOR-04 · TELEMETRY LEDGER v2.4</div>
+
+    <header class="landing-header-wrap">
+        <nav class="landing-nav" aria-label="Primary">
+            <a class="brand" th:href="@{/}">
+                <span class="brand-mark"><i class="bi bi-compass-fill"></i></span>
+                <span>Civic<span class="brand-light">Track</span><small>URBAN ASSET STEWARDSHIP</small></span>
+            </a>
+            <div class="landing-nav-center">
+                <a class="nav-text-link" href="#workflow">Lifecycle</a>
+                <a class="nav-text-link" href="#roles">Role Workspaces</a>
+                <a class="nav-text-link" href="#capabilities">Architecture</a>
+                <a class="nav-text-link" th:href="@{/assets}">Public Ledger</a>
+            </div>
+            <div class="landing-nav-actions">
+                <a class="nav-text-link d-none d-sm-inline-flex" th:href="@{/login}">Sign in</a>
+                <a class="btn btn-teal btn-sm px-3" th:href="@{/register}">Launch Workspace <i class="bi bi-arrow-up-right ms-1"></i></a>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero-wrap">
+        <div class="hero-copy">
+            <div class="hero-pill-eyebrow mono">
+                <span class="eyebrow-pulse"></span>
+                <span>PUBLIC INFRASTRUCTURE · COMMAND &amp; CARE</span>
+            </div>
+            <h1>Better care for the places <em>we share.</em></h1>
+            <p class="hero-lead">CivicTrack unifies neighborhood field observations, GIS asset registries, QR-plated hardware, and role-gated maintenance dispatch into one verifiable civic ledger.</p>
+
+            <div class="hero-actions">
+                <a class="btn btn-teal btn-lg" th:href="@{/register}">Report an issue <i class="bi bi-arrow-right ms-2"></i></a>
+                <a class="btn btn-quiet-light btn-lg" th:href="@{/assets}"><i class="bi bi-layers me-2"></i>Explore public assets</a>
+                <a class="btn btn-quiet-light btn-lg" th:href="@{/login}" title="Try seeded Admin, Citizen, or Worker personas"><i class="bi bi-lightning-charge-fill text-verdigris-glow me-1"></i>1-Click Demo</a>
+            </div>
+
+            <div class="hero-proof">
+                <span class="proof-chip mono"><i class="bi bi-patch-check-fill"></i> GIS-Anchored Registry</span>
+                <span class="proof-chip mono"><i class="bi bi-shield-lock-fill"></i> Role-Gated Privacy</span>
+                <span class="proof-chip mono"><i class="bi bi-qr-code"></i> ZXing QR Plates</span>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="walkthrough-card spotlight-card" id="complaintWalkthrough" data-walkthrough>
+                <div class="walkthrough-header">
+                    <div class="telemetry-title mono">
+                        <span class="telemetry-dot"></span>
+                        <span>GUIDED WALKTHROUGH · COMPLAINT TO RESOLUTION</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="telemetry-badge mono" data-walkthrough-progress-label>20% PROGRESS</span>
+                        <button type="button" class="walkthrough-play-btn mono" data-walkthrough-autoplay aria-pressed="true" title="Pause or resume guided walkthrough">
+                            <i class="bi bi-pause-fill"></i><span>Auto</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Connected Picture-Point Trail: One point at one picture pointing to the next -->
+                <div class="walkthrough-trail" role="tablist" aria-label="Complaint resolution steps">
+                    <button type="button" class="walkthrough-point is-active" role="tab" aria-selected="true"
+                            data-walkthrough-step="0"
+                            data-step-code="STEP 01 // RAISE"
+                            data-step-role="CITIZEN REPORTER"
+                            data-step-status="OPEN"
+                            data-step-tone="amber"
+                            data-step-title="Citizen spots &amp; raises the complaint"
+                            data-step-desc="Selects the public asset or scans its QR plate, attaches photo evidence, and receives tracking ID DEMO-CMP-001."
+                            data-step-next="Next: Admin verifies &amp; triages →"
+                            data-step-img="/images/cat-road.jpg"
+                            data-step-percent="20">
+                        <span class="point-thumb">
+                            <img src="/images/cat-road.jpg" alt="Roadway issue reported">
+                            <span class="point-num mono">01</span>
+                        </span>
+                        <span class="point-label mono">Raise</span>
+                    </button>
+
+                    <span class="walkthrough-pointer is-active-edge" data-walkthrough-edge="0" aria-hidden="true">
+                        <svg viewBox="0 0 36 16" fill="none"><path d="M2 8H30M30 8L24 3M30 8L24 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+
+                    <button type="button" class="walkthrough-point" role="tab" aria-selected="false"
+                            data-walkthrough-step="1"
+                            data-step-code="STEP 02 // VERIFY"
+                            data-step-role="CITY ADMIN"
+                            data-step-status="VERIFIED"
+                            data-step-tone="cobalt"
+                            data-step-title="Admin verifies &amp; checks GIS priority"
+                            data-step-desc="Reviews citizen evidence on the Operations Ledger, validates severity, and prepares the asset for field dispatch."
+                            data-step-next="Next: Crew dispatched to site →"
+                            data-step-img="/images/hero-civic-urban.jpg"
+                            data-step-percent="40">
+                        <span class="point-thumb">
+                            <img src="/images/hero-civic-urban.jpg" alt="Admin sector verification">
+                            <span class="point-num mono">02</span>
+                        </span>
+                        <span class="point-label mono">Verify</span>
+                    </button>
+
+                    <span class="walkthrough-pointer" data-walkthrough-edge="1" aria-hidden="true">
+                        <svg viewBox="0 0 36 16" fill="none"><path d="M2 8H30M30 8L24 3M30 8L24 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+
+                    <button type="button" class="walkthrough-point" role="tab" aria-selected="false"
+                            data-walkthrough-step="2"
+                            data-step-code="STEP 03 // DISPATCH"
+                            data-step-role="FIELD DISPATCH"
+                            data-step-status="ASSIGNED"
+                            data-step-tone="coral"
+                            data-step-title="Work order assigned to field technician"
+                            data-step-desc="Technician accepts DEMO-WO-003 with GPS coordinates; citizen timeline immediately reflects crew assignment."
+                            data-step-next="Next: On-site repair logged →"
+                            data-step-img="/images/cat-streetlight.jpg"
+                            data-step-percent="60">
+                        <span class="point-thumb">
+                            <img src="/images/cat-streetlight.jpg" alt="Field crew dispatch">
+                            <span class="point-num mono">03</span>
+                        </span>
+                        <span class="point-label mono">Dispatch</span>
+                    </button>
+
+                    <span class="walkthrough-pointer" data-walkthrough-edge="2" aria-hidden="true">
+                        <svg viewBox="0 0 36 16" fill="none"><path d="M2 8H30M30 8L24 3M30 8L24 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+
+                    <button type="button" class="walkthrough-point" role="tab" aria-selected="false"
+                            data-walkthrough-step="3"
+                            data-step-code="STEP 04 // REPAIR"
+                            data-step-role="MAINTENANCE CREW"
+                            data-step-status="IN PROGRESS"
+                            data-step-tone="amber"
+                            data-step-title="Crew performs repair &amp; logs field notes"
+                            data-step-desc="Technician records progress updates, parts used, and exact repair cost (₹) straight into the live ticket."
+                            data-step-next="Next: Verified &amp; closed →"
+                            data-step-img="/images/cat-utility.jpg"
+                            data-step-percent="80">
+                        <span class="point-thumb">
+                            <img src="/images/cat-utility.jpg" alt="On-site utility repair">
+                            <span class="point-num mono">04</span>
+                        </span>
+                        <span class="point-label mono">Repair</span>
+                    </button>
+
+                    <span class="walkthrough-pointer" data-walkthrough-edge="3" aria-hidden="true">
+                        <svg viewBox="0 0 36 16" fill="none"><path d="M2 8H30M30 8L24 3M30 8L24 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+
+                    <button type="button" class="walkthrough-point" role="tab" aria-selected="false"
+                            data-walkthrough-step="4"
+                            data-step-code="STEP 05 // RESOLVED"
+                            data-step-role="VERIFIED LEDGER"
+                            data-step-status="CLOSED"
+                            data-step-tone="verdigris"
+                            data-step-title="Repair verified &amp; asset restored"
+                            data-step-desc="Admin signs off the completed work order, citizen sees the resolved status live, and the asset returns to Operational."
+                            data-step-next="Tour complete · Replay or try live demo"
+                            data-step-img="/images/cat-park.jpg"
+                            data-step-percent="100">
+                        <span class="point-thumb">
+                            <img src="/images/cat-park.jpg" alt="Restored public asset">
+                            <span class="point-num mono">05</span>
+                        </span>
+                        <span class="point-label mono">Resolved</span>
+                    </button>
+                </div>
+
+                <!-- Active Stage Spotlight Card -->
+                <div class="walkthrough-stage" aria-live="polite">
+                    <div class="walkthrough-stage-media">
+                        <img src="/images/cat-road.jpg" alt="Walkthrough stage preview" data-walkthrough-img>
+                        <span class="walkthrough-stage-status mono amber" data-walkthrough-status>OPEN</span>
+                    </div>
+                    <div class="walkthrough-stage-body">
+                        <div class="walkthrough-stage-meta mono">
+                            <span data-walkthrough-code>STEP 01 // RAISE</span>
+                            <span class="walkthrough-role-chip" data-walkthrough-role>CITIZEN REPORTER</span>
+                        </div>
+                        <h2 data-walkthrough-title>Citizen spots &amp; raises the complaint</h2>
+                        <p data-walkthrough-desc>Selects the public asset or scans its QR plate, attaches photo evidence, and receives tracking ID DEMO-CMP-001.</p>
+                        <div class="walkthrough-next-cue mono" data-walkthrough-next-cue>
+                            <i class="bi bi-arrow-right-circle-fill"></i>
+                            <span data-walkthrough-next-text>Next: Admin verifies &amp; triages →</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Progress Bar & Navigation Controls -->
+                <div class="walkthrough-progress-track" aria-hidden="true">
+                    <div class="walkthrough-progress-fill" data-walkthrough-bar style="width: 20%;"></div>
+                </div>
+
+                <div class="walkthrough-footer">
+                    <button type="button" class="btn btn-quiet-light btn-sm" data-walkthrough-prev disabled>
+                        <i class="bi bi-arrow-left me-1"></i>Previous
+                    </button>
+                    <span class="mono walkthrough-counter" data-walkthrough-counter>POINT 01 / 05</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-teal btn-sm" data-walkthrough-next>
+                            <span>Next Point</span><i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="telemetry-kpi-ribbon">
+        <div class="telemetry-kpi-inner">
+            <div class="telemetry-kpi-item">
+                <strong class="mono" data-countup="20">20</strong>
+                <span>Seeded Infrastructure Assets</span>
+            </div>
+            <div class="telemetry-kpi-item">
+                <strong class="mono" data-countup="15">15</strong>
+                <span>End-to-End Sample Cases</span>
+            </div>
+            <div class="telemetry-kpi-item">
+                <strong class="mono" data-countup="3">3</strong>
+                <span>Role-Isolated Workspaces</span>
+            </div>
+            <div class="telemetry-kpi-item">
+                <strong class="mono">QR + GIS</strong>
+                <span>ZXing &amp; OpenStreetMap Native</span>
+            </div>
+        </div>
+    </div>
+</div>
+
 <main>
-    <section class="hero-wrap"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> PUBLIC INFRASTRUCTURE, WORKING BETTER</div><h1>Better care for the places <em>we share.</em></h1><p class="hero-lead">CivicTrack brings residents and maintenance teams together to report issues, coordinate repairs, and keep local infrastructure in good shape.</p><div class="hero-actions"><a class="btn btn-teal btn-lg" th:href="@{/register}">Report an issue <i class="bi bi-arrow-up-right ms-2"></i></a><a class="btn btn-quiet-light btn-lg" th:href="@{/assets}">Browse public assets</a></div><div class="hero-proof"><span><i class="bi bi-check2-circle"></i> Follow every report</span><span><i class="bi bi-check2-circle"></i> Clear maintenance history</span></div></div><div class="hero-visual"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-map-card"><div class="map-card-header"><span><i class="bi bi-geo-alt-fill"></i> Community snapshot</span><span class="mini-live">SAMPLE DATA</span></div><div class="mini-map"><div class="map-road road-one"></div><div class="map-road road-two"></div><div class="map-road road-three"></div><span class="map-pin pin-a"><i class="bi bi-lightbulb-fill"></i></span><span class="map-pin pin-b"><i class="bi bi-signpost-2-fill"></i></span><span class="map-pin pin-c"><i class="bi bi-droplet-fill"></i></span><span class="map-pin pin-d"><i class="bi bi-cone-striped"></i></span><div class="map-float-card"><span class="map-status-dot dot-amber"></span><div><strong>Streetlight check</strong><small>Demo Sector 02 · Under review</small></div></div><div class="map-float-card second-float"><span class="map-status-dot dot-green"></span><div><strong>Road surface</strong><small>Sample Ward 01 · Completed</small></div></div></div><div class="map-card-footer"><span><i class="bi bi-shield-check"></i> One shared view, clear accountability</span><i class="bi bi-arrow-up-right"></i></div></div></div></section>
-    <section class="landing-stats"><div><strong>01</strong><span>Report a local issue</span></div><div><strong>02</strong><span>Get a clear reference</span></div><div><strong>03</strong><span>Follow work to completion</span></div><div class="stats-note">A college community project with fictional demonstration data.</div></section>
-    <section class="landing-features"><div class="section-overline">A PRACTICAL CIVIC WORKFLOW</div><h2>From a report to a repair.</h2><p class="section-lead">A straightforward system that keeps every person in the loop and every repair connected to the asset it serves.</p><div class="feature-grid"><article class="feature-card"><span class="feature-icon icon-blue"><i class="bi bi-pin-map"></i></span><h3>Know what’s out there</h3><p>Keep one searchable inventory of roads, lights, parks, drains, and other community assets.</p></article><article class="feature-card"><span class="feature-icon icon-teal"><i class="bi bi-chat-square-text"></i></span><h3>Make reporting easy</h3><p>Residents submit a location, a description, and a photo, then track their own report by reference.</p></article><article class="feature-card"><span class="feature-icon icon-violet"><i class="bi bi-tools"></i></span><h3>Keep repairs accountable</h3><p>Administrators assign work, staff record progress, and completed repairs become asset history.</p></article></div></section>
-    <section class="landing-cta"><div><div class="section-overline">BUILT FOR SHARED SPACES</div><h2>Small reports can make a visible difference.</h2><p>Join the sample community and see how a repair moves from report to resolution.</p></div><a class="btn btn-dark-blue btn-lg" th:href="@{/register}">Create a citizen account <i class="bi bi-arrow-right ms-2"></i></a></section>
+    <section class="workflow-strip" id="workflow">
+        <div class="workflow-strip-inner">
+            <article class="workflow-step">
+                <div class="workflow-step-top">
+                    <span class="mono">01 // OBSERVE</span>
+                    <span class="workflow-icon-badge"><i class="bi bi-geo-alt-fill"></i></span>
+                </div>
+                <h2>Report a local issue</h2>
+                <p>Select a registered community asset or scan its printed QR plate, attach photographic evidence, and submit in seconds.</p>
+            </article>
+            <article class="workflow-step">
+                <div class="workflow-step-top">
+                    <span class="mono">02 // TRIAGE &amp; DISPATCH</span>
+                    <span class="workflow-icon-badge"><i class="bi bi-upc-scan"></i></span>
+                </div>
+                <h2>Track by unique reference</h2>
+                <p>Every submission receives an immutable tracking ID (<span class="mono-chip">DEMO-CMP-001</span>) as administrators verify and assign field crews.</p>
+            </article>
+            <article class="workflow-step">
+                <div class="workflow-step-top">
+                    <span class="mono">03 // VERIFY &amp; ARCHIVE</span>
+                    <span class="workflow-icon-badge"><i class="bi bi-clipboard2-check-fill"></i></span>
+                </div>
+                <h2>Verified asset repair ledger</h2>
+                <p>Workers submit repair notes and exact costs; administrator sign-off permanently records the service event on the asset.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="role-showcase-section" id="roles">
+        <div class="role-showcase-inner">
+            <div class="bento-header">
+                <span class="section-overline mono">MULTI-ROLE ARCHITECTURE · RBAC</span>
+                <h2>Precision workspaces for every stakeholder.</h2>
+                <p class="section-lead">Three purpose-built interfaces governed by Spring Security ownership boundaries and strict audit logging.</p>
+            </div>
+
+            <div class="role-tabs-bar" role="tablist" aria-label="CivicTrack role workspaces">
+                <button type="button" class="role-tab-btn active" role="tab" aria-selected="true" data-role-tab="admin">
+                    <span class="mono">01</span>
+                    <strong>Administrator Command</strong>
+                </button>
+                <button type="button" class="role-tab-btn" role="tab" aria-selected="false" data-role-tab="citizen">
+                    <span class="mono">02</span>
+                    <strong>Citizen Reporter</strong>
+                </button>
+                <button type="button" class="role-tab-btn" role="tab" aria-selected="false" data-role-tab="worker">
+                    <span class="mono">03</span>
+                    <strong>Field Maintenance Crew</strong>
+                </button>
+            </div>
+
+            <div class="role-tab-panels">
+                <article class="role-panel active" data-role-panel="admin">
+                    <div class="role-panel-copy">
+                        <span class="bento-tag teal mono">ROLE_ADMIN // FULL GOVERNANCE</span>
+                        <h3>Operations Triage, GIS Cartography &amp; Repair Verification</h3>
+                        <p>Monitor live KPI bento cards, inspect spatial asset health across interactive OpenStreetMap layers, verify incoming complaints, dispatch field workers, and export audit-ready CSV ledgers.</p>
+                        <ul class="role-feature-list">
+                            <li><i class="bi bi-check2-circle"></i> Live Chart.js operational analytics &amp; annual budget planning ledger</li>
+                            <li><i class="bi bi-check2-circle"></i> Print-ready ZXing QR plate generation &amp; safe archive-with-history</li>
+                            <li><i class="bi bi-check2-circle"></i> Final quality-assurance verification before closing citizen tickets</li>
+                        </ul>
+                        <a class="btn btn-dark-blue" th:href="@{/login(persona='admin')}">Try Administrator Demo <i class="bi bi-arrow-right ms-2"></i></a>
+                    </div>
+                    <div class="role-panel-preview">
+                        <div class="mock-window">
+                            <div class="mock-window-bar">
+                                <span class="mock-dots"><i></i><i></i><i></i></span>
+                                <span class="mono">/admin/dashboard · Operations Command</span>
+                            </div>
+                            <div class="mock-window-body">
+                                <div class="mock-kpi-row">
+                                    <div><small class="mono">ASSETS</small><strong>20</strong><span class="text-verdigris">14 operational</span></div>
+                                    <div><small class="mono">PENDING</small><strong>9</strong><span>Queue active</span></div>
+                                    <div><small class="mono">VERIFY</small><strong>1</strong><span>Ready to close</span></div>
+                                </div>
+                                <div class="mock-bar-row">
+                                    <div class="mock-bar-label"><span class="mono">ANNUAL PLAN UTILISATION</span><strong class="mono">90% · ₹27.00 Cr</strong></div>
+                                    <div class="bento-progress-track"><span style="width:90%"></span></div>
+                                </div>
+                                <div class="mock-list-item">
+                                    <span class="mono-chip">DEMO-WO-004</span>
+                                    <span>Repair submitted · Awaiting admin sign-off</span>
+                                    <span class="status-pill under_verification">Review</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="role-panel" data-role-panel="citizen">
+                    <div class="role-panel-copy">
+                        <span class="bento-tag blue mono">ROLE_CITIZEN // PRIVATE TELEMETRY</span>
+                        <h3>Effortless Issue Reporting &amp; Private Timeline Tracking</h3>
+                        <p>Browse the public infrastructure catalog, scan an on-site QR tag to pre-select an asset, upload a validated PNG/JPEG photo, and watch your submission progress step-by-step.</p>
+                        <ul class="role-feature-list">
+                            <li><i class="bi bi-check2-circle"></i> Strict reporter isolation—citizens only view their own submissions &amp; photos</li>
+                            <li><i class="bi bi-check2-circle"></i> Visual 6-stage lifecycle pipeline with timestamped staff notes</li>
+                            <li><i class="bi bi-check2-circle"></i> Server-verified image dimensions, MIME validation &amp; UUID storage</li>
+                        </ul>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-teal" th:href="@{/register}">Create Citizen Account <i class="bi bi-arrow-right ms-1"></i></a>
+                            <a class="btn btn-outline-secondary" th:href="@{/login(persona='citizen')}">Try Citizen Demo</a>
+                        </div>
+                    </div>
+                    <div class="role-panel-preview">
+                        <div class="mock-window">
+                            <div class="mock-window-bar">
+                                <span class="mock-dots"><i></i><i></i><i></i></span>
+                                <span class="mono">/citizen/complaints/DEMO-CMP-012</span>
+                            </div>
+                            <div class="mock-window-body">
+                                <div class="mock-stepper">
+                                    <span class="done">Reported</span>
+                                    <span class="done">Verified</span>
+                                    <span class="active">In Progress</span>
+                                    <span>Closed</span>
+                                </div>
+                                <div class="mock-list-item">
+                                    <span class="mono-chip">DEMO-CMP-012</span>
+                                    <span>Damaged handrail · Assigned to Asha Menon</span>
+                                    <span class="status-pill in_progress">Active</span>
+                                </div>
+                                <div class="mock-privacy-banner mono">
+                                    <i class="bi bi-shield-lock-fill"></i> Encrypted session · Visible only to you &amp; assigned crew
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="role-panel" data-role-panel="worker">
+                    <div class="role-panel-copy">
+                        <span class="bento-tag amber mono">ROLE_WORKER // FIELD EXECUTION</span>
+                        <h3>Focused Field Queue, Progress Logs &amp; Cost Accounting</h3>
+                        <p>Field technicians receive a distraction-free queue ordered by due date—with one-click OpenStreetMap navigation, citizen evidence photos, chronological field notes, and structured repair completion forms.</p>
+                        <ul class="role-feature-list">
+                            <li><i class="bi bi-check2-circle"></i> Enforced state machine: Assigned → Accepted → In Progress → Completed</li>
+                            <li><i class="bi bi-check2-circle"></i> Direct GPS deep-links to OpenStreetMap field coordinates</li>
+                            <li><i class="bi bi-check2-circle"></i> Captures exact maintenance date, repair summary, and cost (₹)</li>
+                        </ul>
+                        <a class="btn btn-dark-blue" th:href="@{/login(persona='worker')}">Try Field Worker Demo <i class="bi bi-arrow-right ms-2"></i></a>
+                    </div>
+                    <div class="role-panel-preview">
+                        <div class="mock-window">
+                            <div class="mock-window-bar">
+                                <span class="mock-dots"><i></i><i></i><i></i></span>
+                                <span class="mono">/worker/work-orders · Field Console</span>
+                            </div>
+                            <div class="mock-window-body">
+                                <div class="mock-list-item">
+                                    <span class="mono-chip">DEMO-WO-003</span>
+                                    <span>Accept → Start → Log Field Note → Complete Repair</span>
+                                    <span class="severity-pill critical">Critical</span>
+                                </div>
+                                <div class="mock-kpi-row">
+                                    <div><small class="mono">QUEUE</small><strong>Assigned</strong><span>Ownership locked</span></div>
+                                    <div><small class="mono">LEDGER</small><strong>₹ Cost</strong><span>Recorded on asset</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-bento-section" id="capabilities">
+        <div class="bento-header">
+            <span class="section-overline mono">ENGINEERING &amp; SECURITY CRAFT</span>
+            <h2>From a neighborhood report to a verified repair.</h2>
+            <p class="section-lead">Architected on Java 21 &amp; Spring Boot 3.5 with layered domain integrity, defensive file validation, and spatial telemetry.</p>
+        </div>
+
+        <div class="bento-grid">
+            <article class="bento-card bento-wide spotlight-card">
+                <div>
+                    <div class="bento-card-top">
+                        <span class="feature-icon icon-blue"><i class="bi bi-layers-fill"></i></span>
+                        <span class="bento-tag blue mono">GIS-SYNC // QR-TAGGED</span>
+                    </div>
+                    <h3>Spatial Asset Inventory (QR + GIS)</h3>
+                    <p>Maintain one authoritative registry of roads, lights, water tanks, parks, drains, and transit shelters—complete with multi-layer OpenStreetMap filtering and instant ZXing QR plate downloads.</p>
+                </div>
+                <div class="bento-mini-metrics">
+                    <div><span class="mono">SAMPLE ID</span><strong class="mono">DEMO-AST-001</strong></div>
+                    <div><span class="mono">SPATIAL ENGINE</span><strong>Leaflet + OSM</strong></div>
+                    <div><span class="mono">HEALTH STATE</span><strong class="text-verdigris">Operational</strong></div>
+                </div>
+            </article>
+
+            <article class="bento-card bento-narrow spotlight-card">
+                <div>
+                    <div class="bento-card-top">
+                        <span class="feature-icon icon-teal"><i class="bi bi-shield-lock-fill"></i></span>
+                        <span class="bento-tag teal mono">DEFENSIVE // ZERO-LEAK</span>
+                    </div>
+                    <h3>Private Citizen Telemetry</h3>
+                    <p>Uploaded images undergo binary image-header decoding, 5 MB size caps, and UUID renaming outside the static web root—accessible only to the reporter, admins, and assigned technician.</p>
+                </div>
+                <div class="bento-foot-note mono">
+                    <i class="bi bi-check-circle-fill"></i> BCrypt Hashing · CSRF · CSV Formula Guard
+                </div>
+            </article>
+
+            <article class="bento-card bento-full spotlight-card">
+                <div class="bento-full-copy">
+                    <div class="bento-card-top justify-content-start gap-3">
+                        <span class="feature-icon icon-amber"><i class="bi bi-diagram-3-fill"></i></span>
+                        <span class="bento-tag amber mono">STATE-MACHINE // AUDIT-TRAIL</span>
+                    </div>
+                    <h3>Accountable Work Orders &amp; Command Palette Navigation</h3>
+                    <p>Every workspace includes instant <kbd class="kbd-chip mono">Ctrl K</kbd> keyboard navigation, visual lifecycle pipelines, overdue monitoring, and chronological audit trails linking every rupee of maintenance back to its physical asset.</p>
+                </div>
+                <div class="bento-sla-box">
+                    <div class="bento-sla-head mono">
+                        <span>LIFECYCLE INTEGRITY</span>
+                        <span class="text-verdigris">VERIFIED</span>
+                    </div>
+                    <div class="bento-progress-track"><span style="width:100%"></span></div>
+                    <small class="mono">Reported → Verified → Assigned → Resolved → Closed</small>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="landing-cta-dark topo-contours">
+        <div class="landing-cta-inner">
+            <span class="hero-pill-eyebrow mono mx-auto"><span class="eyebrow-pulse"></span>BUILT FOR SHARED SPACES</span>
+            <h2>Small reports can make a visible difference.</h2>
+            <p>Launch the seeded demonstration workspace with 1-click role personas or register a new citizen account.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+                <a class="btn btn-teal btn-lg" th:href="@{/login}">Open 1-Click Demo Sign In <i class="bi bi-arrow-right ms-2"></i></a>
+                <a class="btn btn-quiet-light btn-lg" th:href="@{/register}">Create a citizen account</a>
+            </div>
+        </div>
+    </section>
 </main>
-<footer class="landing-footer"><a class="brand brand-small" th:href="@{/}"><span class="brand-mark"><i class="bi bi-buildings-fill"></i></span><span>Civic<span class="brand-light">Track</span></span></a><span>Fictional college demonstration data · No real municipal deployment</span><span>Designed for stronger community maintenance</span></footer>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script><script th:src="@{/js/app.js}"></script>
-</body></html>
+
+<footer class="landing-footer">
+    <a class="brand brand-small" th:href="@{/}">
+        <span class="brand-mark"><i class="bi bi-compass-fill"></i></span>
+        <span>Civic<span class="brand-light">Track</span></span>
+    </a>
+    <span class="mono">FICTIONAL COLLEGE DEMONSTRATION DATA · NO REAL MUNICIPAL DEPLOYMENT</span>
+    <span>Urban Cartography &amp; Civic Atelier</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

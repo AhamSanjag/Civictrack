@@ -3,43 +3,158 @@
 <head th:replace="~{fragments/head :: head(${title})}"></head>
 <body>
 <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-        <a class="brand" th:href="@{/dashboard}"><span class="brand-mark"><i class="bi bi-buildings-fill"></i></span><span>Civic<span class="brand-light">Track</span><small>PUBLIC ASSET CARE</small></span></a>
+    <aside class="sidebar blueprint-grid" id="sidebar">
+        <div class="sidebar-brand-row">
+            <a class="brand" th:href="@{/dashboard}">
+                <span class="brand-mark"><i class="bi bi-compass-fill"></i></span>
+                <span>Civic<span class="brand-light">Track</span><small>PUBLIC ASSET CARE</small></span>
+            </a>
+        </div>
+
         <div class="sidebar-label">WORKSPACE</div>
-        <nav class="side-nav">
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" th:classappend="${active == 'dashboard' ? 'active' : ''}"><i class="bi bi-grid-1x2"></i><span>Overview</span></a>
-            <a sec:authorize="hasRole('WORKER')" th:href="@{/worker/dashboard}" th:classappend="${active == 'dashboard' ? 'active' : ''}"><i class="bi bi-grid-1x2"></i><span>My dashboard</span></a>
-            <a sec:authorize="hasRole('CITIZEN')" th:href="@{/citizen/dashboard}" th:classappend="${active == 'dashboard' ? 'active' : ''}"><i class="bi bi-grid-1x2"></i><span>My dashboard</span></a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/assets}" th:classappend="${active == 'assets' ? 'active' : ''}"><i class="bi bi-houses"></i><span>Asset inventory</span></a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/map}" th:classappend="${active == 'map' ? 'active' : ''}"><i class="bi bi-map"></i><span>Infrastructure map</span></a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/complaints}" th:classappend="${active == 'complaints' ? 'active' : ''}"><i class="bi bi-chat-square-text"></i><span>Complaints</span></a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/work-orders}" th:classappend="${active == 'workorders' ? 'active' : ''}"><i class="bi bi-wrench-adjustable"></i><span>Work orders</span></a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/reports}" th:classappend="${active == 'reports' ? 'active' : ''}"><i class="bi bi-bar-chart-line"></i><span>Reports & analytics</span></a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}" th:classappend="${active == 'users' ? 'active' : ''}"><i class="bi bi-people"></i><span>People & access</span></a>
-            <a sec:authorize="hasRole('WORKER')" th:href="@{/worker/work-orders}" th:classappend="${active == 'workorders' ? 'active' : ''}"><i class="bi bi-wrench-adjustable"></i><span>My assignments</span></a>
-            <a sec:authorize="hasRole('CITIZEN')" th:href="@{/citizen/complaints}" th:classappend="${active == 'complaints' ? 'active' : ''}"><i class="bi bi-chat-square-text"></i><span>My reports</span></a>
-            <a sec:authorize="hasRole('CITIZEN')" th:href="@{/assets}"><i class="bi bi-houses"></i><span>Public assets</span></a>
-            <div sec:authorize="isAnonymous()"><div class="sidebar-label">EXPLORE</div><a th:href="@{/assets}"><i class="bi bi-houses"></i><span>Public assets</span></a><a th:href="@{/login}"><i class="bi bi-box-arrow-in-right"></i><span>Sign in</span></a><a th:href="@{/register}"><i class="bi bi-person-plus"></i><span>Create account</span></a></div>
+        <nav class="side-nav" aria-label="Workspace navigation">
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" th:classappend="${active == 'dashboard' ? 'active' : ''}"><i class="bi bi-grid-1x2-fill"></i><span>Overview</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+            <a sec:authorize="hasRole('WORKER')" th:href="@{/worker/dashboard}" th:classappend="${active == 'dashboard' ? 'active' : ''}"><i class="bi bi-grid-1x2-fill"></i><span>My dashboard</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+            <a sec:authorize="hasRole('CITIZEN')" th:href="@{/citizen/dashboard}" th:classappend="${active == 'dashboard' ? 'active' : ''}"><i class="bi bi-grid-1x2-fill"></i><span>My dashboard</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/assets}" th:classappend="${active == 'assets' ? 'active' : ''}"><i class="bi bi-layers"></i><span>Asset inventory</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/map}" th:classappend="${active == 'map' ? 'active' : ''}"><i class="bi bi-globe2"></i><span>Infrastructure map</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/complaints}" th:classappend="${active == 'complaints' ? 'active' : ''}"><i class="bi bi-exclamation-diamond"></i><span>Complaints</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/recurring-reports}" th:classappend="${active == 'recurring' ? 'active' : ''}"><i class="bi bi-arrow-repeat"></i><span>Recurring reports</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/work-orders}" th:classappend="${active == 'workorders' ? 'active' : ''}"><i class="bi bi-wrench-adjustable-circle"></i><span>Work orders</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+
+            <div class="sidebar-label sidebar-label-sub" sec:authorize="hasRole('ADMIN')">INSIGHTS &amp; ACCESS</div>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/reports}" th:classappend="${active == 'reports' ? 'active' : ''}"><i class="bi bi-bar-chart-line"></i><span>Reports &amp; analytics</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}" th:classappend="${active == 'users' ? 'active' : ''}"><i class="bi bi-people"></i><span>People &amp; access</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+
+            <a sec:authorize="hasRole('WORKER')" th:href="@{/worker/work-orders}" th:classappend="${active == 'workorders' ? 'active' : ''}"><i class="bi bi-wrench-adjustable-circle"></i><span>My assignments</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+            <a sec:authorize="hasRole('WORKER')" th:href="@{/assets}" th:classappend="${active == 'assets' ? 'active' : ''}"><i class="bi bi-layers"></i><span>Public assets</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+
+            <a sec:authorize="hasRole('CITIZEN')" th:href="@{/citizen/complaints}" th:classappend="${active == 'complaints' ? 'active' : ''}"><i class="bi bi-chat-square-text"></i><span>My reports</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+            <a sec:authorize="hasRole('CITIZEN')" th:href="@{/citizen/recurring-reports}" th:classappend="${active == 'recurring' ? 'active' : ''}"><i class="bi bi-arrow-repeat"></i><span>Recurring reports</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+            <a sec:authorize="hasRole('CITIZEN')" th:href="@{/citizen/complaints/new}"><i class="bi bi-plus-circle"></i><span>Report an issue</span></a>
+            <a sec:authorize="hasRole('CITIZEN')" th:href="@{/assets}" th:classappend="${active == 'assets' ? 'active' : ''}"><i class="bi bi-layers"></i><span>Public assets</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+
+            <div sec:authorize="isAnonymous()" class="side-nav-group">
+                <div class="sidebar-label sidebar-label-sub">EXPLORE</div>
+                <a th:href="@{/assets}" th:classappend="${active == 'assets' ? 'active' : ''}"><i class="bi bi-layers"></i><span>Public assets</span><span class="nav-active-dot" aria-hidden="true"></span></a>
+                <a th:href="@{/login}"><i class="bi bi-box-arrow-in-right"></i><span>Sign in</span></a>
+                <a th:href="@{/register}"><i class="bi bi-person-plus"></i><span>Create account</span></a>
+            </div>
         </nav>
+
         <div class="sidebar-bottom">
-            <div class="sidebar-help"><span class="help-icon"><i class="bi bi-shield-check"></i></span><div><strong>Community first</strong><small>Every report helps us care for shared spaces.</small></div></div>
-            <div sec:authorize="isAuthenticated()" class="sidebar-user"><span class="avatar" th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">A</span><div class="user-meta"><strong sec:authentication="name">account</strong><small><span sec:authorize="hasRole('ADMIN')">Administrator</span><span sec:authorize="hasRole('CITIZEN')">Community member</span><span sec:authorize="hasRole('WORKER')">Maintenance worker</span></small></div><form th:action="@{/logout}" method="post"><button class="icon-button" type="submit" aria-label="Sign out" title="Sign out"><i class="bi bi-box-arrow-right"></i></button></form></div>
+            <div sec:authorize="isAuthenticated()" class="sidebar-user">
+                <span class="avatar" th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">A</span>
+                <div class="user-meta">
+                    <strong sec:authentication="name">account</strong>
+                    <small class="mono">
+                        <span sec:authorize="hasRole('ADMIN')">ADMINISTRATOR</span>
+                        <span sec:authorize="hasRole('CITIZEN')">CITIZEN</span>
+                        <span sec:authorize="hasRole('WORKER')">FIELD WORKER</span>
+                    </small>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button class="icon-button" type="submit" aria-label="Sign out" title="Sign out"><i class="bi bi-box-arrow-right"></i></button>
+                </form>
+            </div>
         </div>
     </aside>
+
     <main class="main-area">
         <header class="topbar">
             <button class="mobile-menu icon-button" type="button" data-sidebar-toggle aria-label="Open navigation"><i class="bi bi-list"></i></button>
-            <div class="breadcrumb-line"><span>CivicTrack</span><i class="bi bi-chevron-right"></i><strong th:text="${title}">Overview</strong></div>
-            <div class="topbar-right"><span class="live-indicator" sec:authorize="isAuthenticated()"><span></span> Live workspace</span><span class="topbar-divider" sec:authorize="isAuthenticated()"></span><span class="topbar-date" sec:authorize="isAuthenticated()" th:text="${#temporals.format(#temporals.createNow(), 'EEE, d MMM')}">Today</span><a class="topbar-avatar" sec:authorize="isAuthenticated()" th:href="@{/dashboard}" th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">A</a><a sec:authorize="isAnonymous()" th:href="@{/login}">Sign in</a><a sec:authorize="isAnonymous()" class="btn btn-teal btn-sm" th:href="@{/register}">Join</a></div>
+            <div class="breadcrumb-line">
+                <a class="breadcrumb-root mono" th:href="@{/}">CIVICTRACK</a>
+                <i class="bi bi-chevron-right"></i>
+                <strong th:text="${title}">Overview</strong>
+            </div>
+            <div class="topbar-right">
+                <button type="button" class="cmd-trigger-btn" data-open-command-palette aria-label="Open Quick Command Palette">
+                    <i class="bi bi-search"></i>
+                    <span>Quick jump…</span>
+                    <kbd class="mono">Ctrl K</kbd>
+                </button>
+                <a class="topbar-avatar" sec:authorize="isAuthenticated()" th:href="@{/dashboard}" th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}" title="Return to dashboard">A</a>
+                <a class="nav-signin-link" sec:authorize="isAnonymous()" th:href="@{/login}">Sign in</a>
+                <a sec:authorize="isAnonymous()" class="btn btn-teal btn-sm" th:href="@{/register}">Join community</a>
+            </div>
         </header>
+
         <div class="page-content">
-            <div th:if="${successMessage}" class="alert alert-success toast-alert" role="status"><i class="bi bi-check-circle-fill"></i><span th:text="${successMessage}"></span><button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button></div>
+            <div th:if="${successMessage}" class="alert alert-success toast-alert" role="status">
+                <i class="bi bi-check-circle-fill"></i>
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
             <section th:replace="${content}"></section>
-            <footer class="page-footer"><span>© <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> CivicTrack</span><span>Fictional college demonstration · Not a municipal deployment</span></footer>
+            <footer class="page-footer">
+                <span>© <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> CivicTrack</span>
+                <span class="mono">FICTIONAL COLLEGE DEMONSTRATION · NOT A MUNICIPAL DEPLOYMENT</span>
+            </footer>
         </div>
     </main>
 </div>
+
 <div class="sidebar-scrim" data-sidebar-toggle></div>
+
+<!-- Native Light-Dismiss Quick Command Palette (Ctrl+K / Cmd+K) -->
+<dialog id="commandPalette" class="cmd-dialog" closedby="any" aria-labelledby="cmdDialogTitle">
+    <h1 id="cmdDialogTitle" class="visually-hidden">Quick Command Palette</h1>
+    <div class="cmd-search-bar">
+        <i class="bi bi-search"></i>
+        <input type="search" id="cmdSearchInput" placeholder="Jump to dashboard, GIS map, recurring reports, or action…" autocomplete="off" autofocus aria-label="Filter commands">
+        <button type="button" class="cmd-esc-btn mono" data-close-command-palette aria-label="Close command palette">ESC</button>
+    </div>
+    <div class="cmd-list" id="cmdList" role="listbox" aria-label="Available commands">
+        <a sec:authorize="hasRole('ADMIN')" class="cmd-item" th:href="@{/admin/dashboard}" data-cmd-keywords="overview dashboard metrics kpi home"><span class="cmd-icon teal"><i class="bi bi-grid-1x2-fill"></i></span><span class="cmd-copy"><strong>Operations Overview</strong><small>Visual command hub &amp; live queue</small></span><span class="cmd-shortcut mono">Admin</span></a>
+        <a sec:authorize="hasRole('ADMIN')" class="cmd-item" th:href="@{/admin/recurring-reports}" data-cmd-keywords="recurring reports schedule hotspots repeat automated"><span class="cmd-icon teal"><i class="bi bi-arrow-repeat"></i></span><span class="cmd-copy"><strong>Recurring Reports &amp; Hotspots</strong><small>Scheduled inspections &amp; repeat-fault assets</small></span><span class="cmd-shortcut mono">Auto</span></a>
+        <a sec:authorize="hasRole('ADMIN')" class="cmd-item" th:href="@{/admin/map}" data-cmd-keywords="gis infrastructure map coordinates leaflet spatial"><span class="cmd-icon blue"><i class="bi bi-globe2"></i></span><span class="cmd-copy"><strong>GIS Infrastructure Map</strong><small>Spatial asset conditions &amp; basemaps</small></span><span class="cmd-shortcut mono">GIS</span></a>
+        <a sec:authorize="hasRole('ADMIN')" class="cmd-item" th:href="@{/admin/assets/new}" data-cmd-keywords="register new create add asset qr"><span class="cmd-icon teal"><i class="bi bi-plus-square-fill"></i></span><span class="cmd-copy"><strong>Register New Asset</strong><small>Add hardware record, coordinates &amp; photo</small></span><span class="cmd-shortcut mono">Create</span></a>
+        <a sec:authorize="hasRole('ADMIN')" class="cmd-item" th:href="@{/admin/assets}" data-cmd-keywords="asset inventory register directory list"><span class="cmd-icon blue"><i class="bi bi-layers-fill"></i></span><span class="cmd-copy"><strong>Asset Inventory</strong><small>Search, edit, or archive active assets</small></span><span class="cmd-shortcut mono">Assets</span></a>
+        <a sec:authorize="hasRole('ADMIN')" class="cmd-item" th:href="@{/admin/complaints}" data-cmd-keywords="complaints reports triage verify assign queue"><span class="cmd-icon amber"><i class="bi bi-exclamation-diamond-fill"></i></span><span class="cmd-copy"><strong>Citizen Complaints</strong><small>Verify incoming reports &amp; dispatch crews</small></span><span class="cmd-shortcut mono">Triage</span></a>
+        <a sec:authorize="hasRole('ADMIN')" class="cmd-item" th:href="@{/admin/work-orders(pendingVerification=true)}" data-cmd-keywords="awaiting pending verification review close repairs"><span class="cmd-icon coral"><i class="bi bi-clipboard2-check-fill"></i></span><span class="cmd-copy"><strong>Repairs Awaiting Verification</strong><small>Sign off completed worker submissions</small></span><span class="cmd-shortcut mono">QA</span></a>
+        <a sec:authorize="hasRole('ADMIN')" class="cmd-item" th:href="@{/admin/reports}" data-cmd-keywords="analytics reports csv export charts expenses"><span class="cmd-icon violet"><i class="bi bi-bar-chart-line-fill"></i></span><span class="cmd-copy"><strong>Reports &amp; Analytics</strong><small>Charts, expense plan &amp; CSV exports</small></span><span class="cmd-shortcut mono">Charts</span></a>
+        <a sec:authorize="hasRole('ADMIN')" class="cmd-item" th:href="@{/admin/users}" data-cmd-keywords="users people accounts roles access workers"><span class="cmd-icon blue"><i class="bi bi-people-fill"></i></span><span class="cmd-copy"><strong>People &amp; Access</strong><small>Provision field workers &amp; manage roles</small></span><span class="cmd-shortcut mono">RBAC</span></a>
+
+        <a sec:authorize="hasRole('CITIZEN')" class="cmd-item" th:href="@{/citizen/dashboard}" data-cmd-keywords="dashboard overview my reports home"><span class="cmd-icon teal"><i class="bi bi-grid-1x2-fill"></i></span><span class="cmd-copy"><strong>My Community Dashboard</strong><small>Visual summary of your reports</small></span><span class="cmd-shortcut mono">Home</span></a>
+        <a sec:authorize="hasRole('CITIZEN')" class="cmd-item" th:href="@{/citizen/complaints/new}" data-cmd-keywords="new report submit issue observation photo"><span class="cmd-icon amber"><i class="bi bi-plus-circle-fill"></i></span><span class="cmd-copy"><strong>Report an Issue</strong><small>Submit a new observation with photo</small></span><span class="cmd-shortcut mono">New</span></a>
+        <a sec:authorize="hasRole('CITIZEN')" class="cmd-item" th:href="@{/citizen/recurring-reports}" data-cmd-keywords="recurring reports schedule weekly monthly"><span class="cmd-icon teal"><i class="bi bi-arrow-repeat"></i></span><span class="cmd-copy"><strong>Recurring Reports</strong><small>Manage your recurring check-in schedules</small></span><span class="cmd-shortcut mono">Auto</span></a>
+        <a sec:authorize="hasRole('CITIZEN')" class="cmd-item" th:href="@{/citizen/complaints}" data-cmd-keywords="history track complaints status timeline"><span class="cmd-icon blue"><i class="bi bi-chat-square-text-fill"></i></span><span class="cmd-copy"><strong>My Report History</strong><small>Track private status timelines</small></span><span class="cmd-shortcut mono">Ledger</span></a>
+
+        <a sec:authorize="hasRole('WORKER')" class="cmd-item" th:href="@{/worker/dashboard}" data-cmd-keywords="workday dashboard overview queue"><span class="cmd-icon teal"><i class="bi bi-grid-1x2-fill"></i></span><span class="cmd-copy"><strong>My Workday Dashboard</strong><small>Active field queue &amp; completions</small></span><span class="cmd-shortcut mono">Home</span></a>
+        <a sec:authorize="hasRole('WORKER')" class="cmd-item" th:href="@{/worker/work-orders}" data-cmd-keywords="assignments work orders tasks repair"><span class="cmd-icon amber"><i class="bi bi-wrench-adjustable-circle-fill"></i></span><span class="cmd-copy"><strong>My Field Assignments</strong><small>Accept, log progress &amp; submit repairs</small></span><span class="cmd-shortcut mono">Queue</span></a>
+
+        <a class="cmd-item" th:href="@{/assets}" data-cmd-keywords="public assets directory explore qr search"><span class="cmd-icon blue"><i class="bi bi-layers"></i></span><span class="cmd-copy"><strong>Public Asset Gallery</strong><small>Visual directory of community infrastructure</small></span><span class="cmd-shortcut mono">Public</span></a>
+        <a class="cmd-item" th:href="@{/}" data-cmd-keywords="landing portal home welcome"><span class="cmd-icon teal"><i class="bi bi-compass"></i></span><span class="cmd-copy"><strong>CivicTrack Home</strong><small>Return to the public landing page</small></span><span class="cmd-shortcut mono">Portal</span></a>
+
+        <div class="cmd-empty d-none" id="cmdEmptyState">
+            <i class="bi bi-compass"></i>
+            <span>No matching workspace commands</span>
+        </div>
+    </div>
+    <div class="cmd-footer mono">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span>
+        <span><kbd>↵</kbd> Open</span>
+        <span><kbd>ESC</kbd> Dismiss</span>
+    </div>
+</dialog>
+
+<!-- Native Confirmation Modal -->
+<dialog id="confirmDialog" class="confirm-dialog" closedby="any" aria-labelledby="confirmDialogTitle">
+    <div class="confirm-dialog-body">
+        <div class="confirm-dialog-icon"><i class="bi bi-shield-exclamation"></i></div>
+        <div>
+            <h1 id="confirmDialogTitle">Confirm action</h1>
+            <p id="confirmDialogMessage">Are you sure you want to proceed?</p>
+        </div>
+    </div>
+    <div class="confirm-dialog-actions">
+        <button type="button" class="btn btn-light btn-sm" data-confirm-cancel autofocus>Cancel</button>
+        <button type="button" class="btn btn-dark-blue btn-sm" data-confirm-accept>Confirm</button>
+    </div>
+</dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script th:src="@{/js/app.js}"></script>
 </body>

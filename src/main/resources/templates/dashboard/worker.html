@@ -1,1 +1,64 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('My workday','dashboard',~{::pageContent})}"><section th:fragment="pageContent"><div class="page-heading"><div><div class="eyebrow eyebrow-dark"><span class="eyebrow-dot"></span> MAINTENANCE WORKSPACE</div><h1>Welcome, <span th:text="${worker.fullName}">Worker</span></h1><p>Your assigned work and the progress you’ve made.</p></div><div class="heading-actions"><a class="btn btn-dark-blue" th:href="@{/worker/work-orders}"><i class="bi bi-wrench-adjustable me-2"></i>All assignments</a></div></div><div class="dashboard-banner"><div class="banner-icon"><i class="bi bi-info-circle-fill"></i></div><div><strong>Fictional demonstration workspace</strong><p>Sample assignments and locations are provided for a college demonstration.</p></div></div><div class="metric-grid metric-grid-three"><article class="metric-card"><div class="metric-top"><span class="metric-label">Awaiting acceptance</span><span class="metric-icon amber"><i class="bi bi-inbox"></i></span></div><div class="metric-value" th:text="${assignedCount}">0</div><div class="metric-foot"><span>Newly assigned jobs</span><a th:href="@{/worker/work-orders}">View queue <i class="bi bi-arrow-up-right"></i></a></div></article><article class="metric-card"><div class="metric-top"><span class="metric-label">In progress</span><span class="metric-icon teal"><i class="bi bi-tools"></i></span></div><div class="metric-value" th:text="${activeCount}">0</div><div class="metric-foot"><span>Accepted or started</span><a th:href="@{/worker/work-orders}">Continue work <i class="bi bi-arrow-up-right"></i></a></div></article><article class="metric-card"><div class="metric-top"><span class="metric-label">Completed</span><span class="metric-icon blue"><i class="bi bi-check2-circle"></i></span></div><div class="metric-value" th:text="${completedCount}">0</div><div class="metric-foot"><span>Submitted for verification</span><span><i class="bi bi-clock-history"></i> All time</span></div></article></div><article class="panel-card section-gap"><div class="panel-heading"><div><h2>Your active assignments</h2><p>Ordered by expected completion date</p></div><a class="text-link" th:href="@{/worker/work-orders}">All work orders <i class="bi bi-arrow-up-right"></i></a></div><div class="task-list"><a class="task-row" th:each="order : ${tasks}" th:href="@{/worker/work-orders/{id}(id=${order.id})}"><span class="task-category-icon"><i class="bi bi-wrench-adjustable"></i></span><span class="task-copy"><strong th:text="${order.complaint.category.label} + ' · ' + ${order.asset.name}">Road · Asset</strong><small><span th:text="${order.complaint.complaintCode}">CMP</span> · <span th:text="${order.asset.location}">Location</span></small></span><span class="status-pill" th:classappend="${#strings.toLowerCase(order.status.name())}" th:text="${#strings.replace(order.status.name(),'_',' ')}">Assigned</span><span class="task-due" th:text="${order.dueDate == null ? 'No due date' : #temporals.format(order.dueDate,'d MMM yyyy')}">Date</span><i class="bi bi-chevron-right"></i></a><div th:if="${#lists.isEmpty(tasks)}" class="empty-state"><span class="empty-icon"><i class="bi bi-check2-circle"></i></span><strong>You’re all caught up</strong><span>New assignments will appear here.</span></div></div></article></section></html>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('My workday','dashboard',~{::pageContent})}">
+<section th:fragment="pageContent">
+
+    <div class="workspace-hero-card mb-4">
+        <img class="workspace-hero-bg" th:src="@{/images/cat-streetlight.jpg}" alt="" aria-hidden="true">
+        <div class="workspace-hero-scrim" aria-hidden="true"></div>
+        <div class="workspace-hero-content">
+            <div>
+                <span class="hero-pill-eyebrow mono"><span class="eyebrow-pulse"></span>FIELD CREW WORKSPACE</span>
+                <h1>Welcome, <span th:text="${worker.fullName}">Worker</span></h1>
+                <p>Accept dispatched assignments, record on-site progress notes, and submit verified repair completions.</p>
+            </div>
+            <div class="workspace-hero-actions">
+                <a class="btn btn-teal btn-lg" th:href="@{/worker/work-orders}"><i class="bi bi-wrench-adjustable-circle me-2"></i>Open my queue</a>
+                <a class="btn btn-quiet-light btn-lg" th:href="@{/assets}"><i class="bi bi-layers me-2"></i>Asset directory</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="metric-grid metric-grid-three mb-4">
+        <article class="metric-card">
+            <div class="metric-top"><span class="metric-label">Awaiting acceptance</span><span class="metric-icon amber"><i class="bi bi-inbox-fill"></i></span></div>
+            <div class="metric-value" th:text="${assignedCount}" th:attr="data-countup=${assignedCount}">0</div>
+            <div class="metric-foot"><span>Newly dispatched</span><a th:href="@{/worker/work-orders}">Open queue →</a></div>
+        </article>
+        <article class="metric-card">
+            <div class="metric-top"><span class="metric-label">In progress</span><span class="metric-icon teal"><i class="bi bi-tools"></i></span></div>
+            <div class="metric-value" th:text="${activeCount}" th:attr="data-countup=${activeCount}">0</div>
+            <div class="metric-foot"><span>Active on site</span><a th:href="@{/worker/work-orders}">Continue →</a></div>
+        </article>
+        <article class="metric-card">
+            <div class="metric-top"><span class="metric-label">Completed</span><span class="metric-icon blue"><i class="bi bi-check2-circle"></i></span></div>
+            <div class="metric-value" th:text="${completedCount}" th:attr="data-countup=${completedCount}">0</div>
+            <div class="metric-foot"><span>Submitted for QA</span><span class="mono">LEDGER</span></div>
+        </article>
+    </div>
+
+    <article class="panel-card">
+        <div class="panel-heading">
+            <div><h2>Your active assignments</h2><p>Ordered by nearest target completion date</p></div>
+            <a class="text-link" th:href="@{/worker/work-orders}">All work orders →</a>
+        </div>
+        <div class="task-list">
+            <a class="task-row" th:each="order : ${tasks}" th:href="@{/worker/work-orders/{id}(id=${order.id})}">
+                <img class="table-cat-thumb" th:src="@{${order.asset.category.imagePath}}" th:alt="${order.asset.name}">
+                <span class="task-copy">
+                    <strong th:text="${order.complaint.category.label} + ' · ' + ${order.asset.name}">Road · Asset</strong>
+                    <small><span class="mono" th:text="${order.workOrderCode}">WO</span> · <span th:text="${order.asset.location}">Location</span></small>
+                </span>
+                <span class="severity-pill" th:classappend="${#strings.toLowerCase(order.priority.name())}" th:text="${order.priority}">High</span>
+                <span class="status-pill" th:classappend="${#strings.toLowerCase(order.status.name())}" th:text="${#strings.replace(order.status.name(),'_',' ')}">Assigned</span>
+                <span class="task-due mono" th:text="${order.dueDate == null ? 'No due date' : #temporals.format(order.dueDate,'d MMM yyyy')}">Date</span>
+                <i class="bi bi-chevron-right"></i>
+            </a>
+            <div th:if="${#lists.isEmpty(tasks)}" class="empty-state">
+                <span class="empty-icon"><i class="bi bi-check2-circle"></i></span>
+                <strong>You’re all caught up</strong>
+                <span>New maintenance assignments will appear here automatically.</span>
+            </div>
+        </div>
+    </article>
+</section>
+</html>

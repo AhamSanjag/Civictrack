@@ -1,1 +1,161 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Report an issue','complaints',~{::pageContent})}"><section th:fragment="pageContent"><div class="page-heading"><div><div class="eyebrow eyebrow-dark"><span class="eyebrow-dot"></span> COMMUNITY REPORTING</div><h1>Report an infrastructure issue</h1><p>Share enough detail for the maintenance team to locate and assess the problem.</p></div><div class="heading-actions"><a class="btn btn-outline-secondary" th:href="@{/citizen/complaints}"><i class="bi bi-arrow-left me-2"></i>My reports</a></div></div><div class="report-process"><div class="process-step current"><span>1</span><div><strong>Describe the issue</strong><small>Tell us what needs attention</small></div></div><i class="bi bi-chevron-right"></i><div class="process-step"><span>2</span><div><strong>Get a reference</strong><small>Track status securely</small></div></div><i class="bi bi-chevron-right"></i><div class="process-step"><span>3</span><div><strong>Follow the repair</strong><small>See updates as work progresses</small></div></div></div><form class="panel-card form-card" th:object="${form}" th:action="@{/citizen/complaints}" method="post" enctype="multipart/form-data"><div class="form-section-heading"><span class="section-number">01</span><div><h2>What needs attention?</h2><p>Choose an asset if you can identify it, then describe what you noticed.</p></div></div><div class="form-grid"><div class="form-field"><label for="assetCode">Related asset <span class="optional-label">OPTIONAL</span></label><select id="assetCode" class="form-select" th:field="*{assetCode}"><option value="">Not sure / asset not listed</option><option th:each="asset : ${assets}" th:value="${asset.assetCode}" th:text="${asset.assetCode + ' · ' + asset.name}"></option></select><small class="field-hint">Use the asset ID from a sign or QR code when available.</small><small class="field-error" th:errors="*{assetCode}"></small></div><div class="form-field"><label for="category">Issue category <span class="required-mark">*</span></label><select id="category" class="form-select" th:field="*{category}"><option value="">Choose a category</option><option th:each="item : ${assetCategories}" th:value="${item}" th:text="${item.label}"></option></select><small class="field-error" th:errors="*{category}"></small></div><div class="form-field form-span-two"><label for="description">What happened? <span class="required-mark">*</span></label><textarea id="description" class="form-control" rows="5" th:field="*{description}" placeholder="Describe the issue, when you noticed it, and any safety concern..."></textarea><div class="field-hint-row"><small>Be specific and avoid including personal information.</small><small><span data-character-count="description">0</span> / 1800</small></div><small class="field-error" th:errors="*{description}"></small></div><div class="form-field"><label for="severity">Severity <span class="required-mark">*</span></label><select id="severity" class="form-select" th:field="*{severity}"><option value="">Select severity</option><option th:each="item : ${severities}" th:value="${item}" th:text="${#strings.capitalize(#strings.toLowerCase(item.name()))}"></option></select><small class="field-hint">Choose Critical only when there is an immediate safety risk.</small><small class="field-error" th:errors="*{severity}"></small></div><div class="form-field"><label for="photo">Photo <span class="optional-label">OPTIONAL</span></label><input class="form-control" id="photo" name="photo" type="file" accept="image/png,image/jpeg"><small class="field-hint">PNG or JPEG · up to 5 MB</small></div></div><div class="form-section-heading form-section-space"><span class="section-number">02</span><div><h2>Where is the issue?</h2><p>Provide a description of the location. Coordinates are optional.</p></div></div><div class="form-grid"><div class="form-field form-span-two"><label for="location">Location or nearby landmark <span class="required-mark">*</span></label><input class="form-control" id="location" th:field="*{location}" placeholder="Street, intersection, ward, or landmark"><small class="field-error" th:errors="*{location}"></small></div><div class="form-field"><label for="latitude">Latitude <span class="optional-label">OPTIONAL</span></label><input class="form-control" id="latitude" th:field="*{latitude}" type="number" min="-90" max="90" step="any" placeholder="12.9400"><small class="field-error" th:errors="*{latitude}"></small></div><div class="form-field"><label for="longitude">Longitude <span class="optional-label">OPTIONAL</span></label><input class="form-control" id="longitude" th:field="*{longitude}" type="number" min="-180" max="180" step="any" placeholder="77.5800"><small class="field-error" th:errors="*{longitude}"></small></div><div class="inline-note form-span-two"><i class="bi bi-shield-lock"></i> Your report and photos are private to your account and authorized maintenance staff.</div></div><div class="form-actions"><a class="btn btn-light" th:href="@{/citizen/complaints}">Cancel</a><button class="btn btn-dark-blue" type="submit"><i class="bi bi-send me-2"></i>Submit report</button></div></form></section></html>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Report an issue','complaints',~{::pageContent})}">
+<section th:fragment="pageContent">
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow eyebrow-dark mono"><span class="eyebrow-dot"></span> FIELD OBSERVATION STUDIO // COMMUNITY REPORTING</div>
+            <h1>Report an infrastructure issue</h1>
+            <p>Submit a structured observation directly to maintenance triage. Your submission remains private to your account and assigned staff.</p>
+        </div>
+        <div class="heading-actions">
+            <a class="btn btn-outline-secondary" th:href="@{/citizen/complaints}"><i class="bi bi-arrow-left me-2"></i>My reports</a>
+        </div>
+    </div>
+
+    <div class="studio-process-grid mb-3">
+        <div class="studio-step current">
+            <span class="studio-step-num mono">01</span>
+            <div><strong>01 · Describe Observation</strong><small>Asset telemetry &amp; field evidence</small></div>
+        </div>
+        <div class="studio-step">
+            <span class="studio-step-num mono">02</span>
+            <div><strong>02 · Receive Tracking ID</strong><small>Immutable reference code</small></div>
+        </div>
+        <div class="studio-step">
+            <span class="studio-step-num mono">03</span>
+            <div><strong>03 · Follow Verified Repair</strong><small>Crew dispatch &amp; QA closure</small></div>
+        </div>
+    </div>
+
+    <div class="detail-layout">
+        <form class="panel-card form-card" th:object="${form}" th:action="@{/citizen/complaints}" method="post" enctype="multipart/form-data">
+            <div class="form-section-heading">
+                <span class="section-number">01</span>
+                <div><h2>Infrastructure observation</h2><p>Identify the affected asset if known, then describe the condition and severity.</p></div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="assetCode">Target infrastructure asset <span class="optional-label mono">QR / OPTIONAL</span></label>
+                    <select id="assetCode" class="form-select" th:field="*{assetCode}">
+                        <option value="">Not sure / asset not listed</option>
+                        <option th:each="asset : ${assets}" th:value="${asset.assetCode}" th:text="${asset.assetCode + ' · ' + asset.name}"></option>
+                    </select>
+                    <small class="field-hint">Pre-filled automatically when you scan an on-site asset QR tag.</small>
+                    <small class="field-error" th:errors="*{assetCode}"></small>
+                </div>
+
+                <div class="form-field">
+                    <label for="category">Issue category <span class="required-mark">*</span></label>
+                    <select id="category" class="form-select" th:field="*{category}">
+                        <option value="">Choose a category</option>
+                        <option th:each="item : ${assetCategories}" th:value="${item}" th:text="${item.label}"></option>
+                    </select>
+                    <small class="field-error" th:errors="*{category}"></small>
+                </div>
+
+                <div class="form-field form-span-two">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label for="description">Field observation description <span class="required-mark">*</span></label>
+                        <small class="mono text-muted"><span data-character-count="description">0</span> / 1800</small>
+                    </div>
+                    <textarea id="description" class="form-control" rows="5" th:field="*{description}" placeholder="Describe the physical condition, when you noticed it, and whether it affects pedestrian or traffic safety..."></textarea>
+                    <small class="field-hint">Be specific about landmarks and avoid entering personal contact details in the public description.</small>
+                    <small class="field-error" th:errors="*{description}"></small>
+                </div>
+
+                <div class="form-field form-span-two">
+                    <label>Severity assessment <span class="required-mark">*</span></label>
+                    <div class="severity-cards-grid">
+                        <label class="severity-choice-card" th:each="item : ${severities}" th:classappend="${#strings.toLowerCase(item.name())}">
+                            <input type="radio" th:field="*{severity}" th:value="${item}">
+                            <span class="sev-card-top">
+                                <span class="sev-dot"></span>
+                                <span class="sev-code mono" th:text="${item.name() == 'LOW' ? 'P4' : (item.name() == 'MEDIUM' ? 'P3' : (item.name() == 'HIGH' ? 'P2' : 'P1'))}">P2</span>
+                            </span>
+                            <strong th:text="${#strings.capitalize(#strings.toLowerCase(item.name()))}">High</strong>
+                            <small th:text="${item.name() == 'LOW' ? 'Routine cosmetic care' : (item.name() == 'MEDIUM' ? 'Standard repair needed' : (item.name() == 'HIGH' ? 'Safety or visibility risk' : 'Immediate public hazard'))}">Impact</small>
+                        </label>
+                    </div>
+                    <small class="field-error" th:errors="*{severity}"></small>
+                </div>
+
+                <div class="form-field form-span-two">
+                    <label for="photo">Field photo evidence <span class="optional-label mono">OPTIONAL · PNG/JPEG</span></label>
+                    <div class="dropzone-box" data-file-dropzone>
+                        <input class="dropzone-input" id="photo" name="photo" type="file" accept="image/png,image/jpeg">
+                        <div class="dropzone-prompt">
+                            <span class="dropzone-icon"><i class="bi bi-cloud-arrow-up"></i></span>
+                            <strong>Drop PNG/JPEG inspection photo or click to browse</strong>
+                            <small class="mono">Maximum 5 MB · Stored outside web root · Private to assigned crew</small>
+                        </div>
+                        <div class="dropzone-preview d-none" data-dropzone-preview>
+                            <img src="" alt="Selected upload preview" data-dropzone-img>
+                            <div class="dropzone-file-meta">
+                                <strong data-dropzone-name>photo.jpg</strong>
+                                <small class="mono" data-dropzone-size>0 KB</small>
+                            </div>
+                            <button type="button" class="btn btn-light btn-sm" data-dropzone-clear>Remove</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section-heading form-section-space">
+                <span class="section-number">02</span>
+                <div><h2>Spatial anchor</h2><p>Provide a street or landmark. WGS84 coordinates are optional (enter both together if known).</p></div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-field form-span-two">
+                    <label for="location">Nearest landmark or street address <span class="required-mark">*</span></label>
+                    <input class="form-control" id="location" th:field="*{location}" placeholder="e.g. NE corner of Maple Street &amp; Sector 02 Bus Bay">
+                    <small class="field-error" th:errors="*{location}"></small>
+                </div>
+                <div class="form-field">
+                    <label for="latitude">Latitude <span class="optional-label mono">OPTIONAL · WGS84</span></label>
+                    <input class="form-control mono" id="latitude" th:field="*{latitude}" type="number" min="-90" max="90" step="any" placeholder="12.9460">
+                    <small class="field-error" th:errors="*{latitude}"></small>
+                </div>
+                <div class="form-field">
+                    <label for="longitude">Longitude <span class="optional-label mono">OPTIONAL · WGS84</span></label>
+                    <input class="form-control mono" id="longitude" th:field="*{longitude}" type="number" min="-180" max="180" step="any" placeholder="77.5880">
+                    <small class="field-error" th:errors="*{longitude}"></small>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a class="btn btn-light" th:href="@{/citizen/complaints}">Cancel</a>
+                <button class="btn btn-teal btn-lg" type="submit"><i class="bi bi-send-fill me-2"></i>Submit field observation</button>
+            </div>
+        </form>
+
+        <aside class="stack-column">
+            <article class="panel-card">
+                <span class="feature-icon icon-teal mb-3"><i class="bi bi-shield-lock-fill"></i></span>
+                <h2 class="h6 fw-bold mb-2">Privacy &amp; ownership guarantee</h2>
+                <p class="small text-muted mb-2">CivicTrack isolates citizen submissions at the service layer. Uploaded photos are validated, assigned random UUID filenames, and served only to your account, administrators, and the assigned worker.</p>
+                <span class="mono text-verdigris" style="font-size:11px"><i class="bi bi-check-circle-fill me-1"></i>Role-gated endpoint protection</span>
+            </article>
+
+            <article class="panel-card">
+                <h2 class="h6 fw-bold mb-2"><i class="bi bi-list-check text-verdigris me-2"></i>Reporting best practices</h2>
+                <ul class="guidance-checklist">
+                    <li><i class="bi bi-check2-circle"></i><span>Frame both the damaged component and surrounding street context.</span></li>
+                    <li><i class="bi bi-check2-circle"></i><span>Mention if the issue is intermittent (e.g. flickering streetlight after dusk).</span></li>
+                    <li><i class="bi bi-check2-circle"></i><span>Reserve <strong>Critical</strong> for active safety hazards or road obstructions.</span></li>
+                </ul>
+            </article>
+
+            <article class="panel-card specimen-dark-card topo-contours">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="mono text-verdigris-glow" style="font-size:10px">QR TAG TIP · SPECIMEN</span>
+                    <i class="bi bi-qr-code-scan text-verdigris-glow"></i>
+                </div>
+                <strong class="text-white d-block mb-1">On-Site QR Linking</strong>
+                <p class="small mb-0" style="color:rgba(242,241,236,.74)">Scanning a physical CivicTrack QR plate opens the asset record and pre-populates the target Asset ID automatically.</p>
+            </article>
+        </aside>
+    </div>
+</section>
+</html>
